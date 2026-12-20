@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Qode is a Flutter (Android) programming quiz app. Quiz data (quizzes, questions, attempts) lives in memory with a demo dataset, so the app works without a server. Two things are kept on the device: the onboarding flag and the local account/session. AI generation is the only network call, through a small backend that holds the AI key; if the backend is down, the demo dataset keeps the app usable.
+Qode is a Flutter (Android and iOS) programming quiz app. Quiz data (quizzes, questions, attempts) lives in memory with a demo dataset, so the app works without a server. Two things are kept on the device: the onboarding flag and the local account/session. AI generation is the only network call, through a small backend that holds the AI key; if the backend is down, the demo dataset keeps the app usable.
 
 Goals of the architecture:
 
@@ -316,5 +316,6 @@ Runtime contract, errors and validation are specified in `CONTRACTS.md` section 
 | D-14 | Dependencies: `provider`, `shared_preferences`, `share_plus`, `http` (plus `flutter_lints`) | Approved stack for the one-week scope |
 | D-15 | Theme tokens (colors, typography, radii) from Figma are centralised in `AppTheme` / `AppColors` | One style for Figma and new screens |
 | D-16 | Two integration branches: `develop` (integration) and `main` (stable releases) | Cahier des charges team rules |
+| D-17 | Android and iOS platform scaffolds are both kept; iOS builds require macOS with Xcode | Cross-platform requirement; the cahier des charges targeted Android phones but the team delivers both |
 
 Changing a decision requires a PR that updates this table.

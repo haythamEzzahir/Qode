@@ -45,7 +45,7 @@ Types: `feature`, `fix`, `refactor`, `test`, `docs`, `chore`.
 
 `<type>(<scope>): <imperative summary>` — max 72 characters.
 
-Scopes: `models`, `services`, `providers`, `theme`, `home`, `quizzes`, `join`, `play`, `result`, `review`, `history`, `create`, `share`, `questions`, `ai`, `leaderboard`, `auth`, `ci`, `docs`.
+Scopes: `models`, `services`, `providers`, `theme`, `home`, `quizzes`, `join`, `play`, `result`, `review`, `history`, `create`, `share`, `questions`, `ai`, `ios`, `leaderboard`, `auth`, `ci`, `docs`.
 
 Examples:
 

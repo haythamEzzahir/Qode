@@ -22,7 +22,8 @@ Programming quiz app built with Flutter. Join a quiz by code or create one, answ
 ## Requirements
 
 - Flutter SDK (stable channel) with Dart SDK as defined in `pubspec.yaml`
-- Android emulator or Android phone (`flutter devices` must list it)
+- Android: emulator or Android phone (`flutter devices` must list it)
+- iOS: macOS with Xcode and CocoaPods (iOS builds are not possible on Windows/Linux)
 - Optional (AI quiz only): the backend in `backend/` with an AI API key in its environment
 
 ## Quick start

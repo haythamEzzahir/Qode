@@ -22,7 +22,7 @@ Closes #
 - [ ] Tests added or updated with the code
 - [ ] Business rules respected (BR-xx):
 - [ ] Screenshot attached (UI changes only)
-- [ ] Change checked on an Android phone or emulator
+- [ ] Change checked on a phone or emulator (Android or iOS)
 - [ ] No contract change — or PR labeled `contract-change` and approved by Dev 1
 - [ ] Shared files untouched by non-Dev 1 authors (or requested through Dev 1)
 

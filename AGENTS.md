@@ -4,11 +4,11 @@ Instructions for AI coding assistants working on Qode. Read this file fully befo
 
 ## Project
 
-Flutter quiz app (Android, front-end + a small AI backend). Join or create quizzes, play them, see the score and the correction, keep the history, manage questions, and generate AI programming quizzes. Quiz data lives in memory with a demo dataset. Account and onboarding flag are stored locally on the device. AI generation is the only network call, through the small backend that holds the AI key.
+Flutter quiz app (Android and iOS, front-end + a small AI backend). Join or create quizzes, play them, see the score and the correction, keep the history, manage questions, and generate AI programming quizzes. Quiz data lives in memory with a demo dataset. Account and onboarding flag are stored locally on the device. AI generation is the only network call, through the small backend that holds the AI key.
 
 ## Stack
 
-- Flutter (stable), Dart, Material 3
+- Flutter (stable), Dart, Material 3 (targets: Android and iOS)
 - State: `provider` with `ChangeNotifier`
 - Navigation: `Navigator` with named routes (`lib/core/app_routes.dart`)
 - Local storage: `shared_preferences` (onboarding flag, local accounts, session only)
