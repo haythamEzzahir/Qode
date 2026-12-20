@@ -1,0 +1,21 @@
+import 'package:flutter/material.dart';
+
+import '../models/level.dart';
+
+class LevelChip extends StatelessWidget {
+  const LevelChip({
+    super.key,
+    required this.level,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Level level;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
+  }
+}
