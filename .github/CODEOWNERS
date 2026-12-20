@@ -1,0 +1,75 @@
+# Code ownership for Qode (see docs/TASKS.md).
+#
+# TODO (T-01): replace @haythamEzzahir below with the GitHub usernames of
+# Dev 1, Dev 2, Dev 3, Dev 4 and Dev 5 once every member has joined the repository.
+# Until then, the repository owner reviews everything.
+
+# Default owner for every file not listed below.
+* @haythamEzzahir
+
+# Dev 1 (lead) - foundation, theme, models, providers, demo dataset, Home, Your Quizzes.
+# lib/models/
+# lib/core/
+# lib/main.dart
+# lib/data/demo_dataset.dart
+# lib/services/scoring_service.dart
+# lib/services/question_validator.dart
+# lib/services/quiz_code_generator.dart
+# lib/providers/quiz_catalog_provider.dart
+# lib/screens/home_screen.dart
+# lib/screens/your_quizzes_screen.dart
+# lib/widgets/empty_state.dart
+# lib/widgets/qode_button.dart
+# lib/widgets/qode_bottom_bar.dart
+# lib/widgets/quiz_card.dart
+# README.md
+# docs/
+# .github/
+
+# Dev 2 - account, Splash/onboarding, Login/Register, Result, Correction, History.
+# lib/services/auth_storage.dart
+# lib/providers/auth_provider.dart
+# lib/providers/history_provider.dart
+# lib/screens/splash_screen.dart
+# lib/screens/onboarding_screen.dart
+# lib/screens/login_screen.dart
+# lib/screens/register_screen.dart
+# lib/screens/result_screen.dart
+# lib/screens/correction_screen.dart
+# lib/screens/history_screen.dart
+# lib/widgets/score_summary.dart
+# lib/widgets/review_item.dart
+# lib/widgets/attempt_tile.dart
+
+# Dev 3 - join by code, Play, AI quiz screens.
+# lib/providers/quiz_session_provider.dart
+# lib/providers/ai_quiz_provider.dart
+# lib/screens/enter_code_screen.dart
+# lib/screens/quiz_found_screen.dart
+# lib/screens/play_screen.dart
+# lib/screens/ai_language_screen.dart
+# lib/screens/ai_level_screen.dart
+# lib/screens/ai_generating_screen.dart
+# lib/widgets/option_tile.dart
+# lib/widgets/quiz_progress_bar.dart
+# lib/widgets/language_option_card.dart
+# lib/widgets/level_chip.dart
+
+# Dev 4 - create quiz, share, manage questions, question form.
+# lib/screens/create_quiz_details_screen.dart
+# lib/screens/create_quiz_question_screen.dart
+# lib/screens/share_quiz_screen.dart
+# lib/screens/manage_questions_screen.dart
+# lib/screens/question_form_screen.dart
+# lib/widgets/question_tile.dart
+# lib/widgets/confirm_dialog.dart
+
+# Dev 5 - leaderboard, AI backend, demo script, screenshots.
+# lib/screens/leaderboard_screen.dart
+# lib/widgets/leaderboard_row.dart
+# lib/widgets/podium.dart
+# lib/data/demo_leaderboard.dart
+# lib/services/ai_quiz_service.dart
+# backend/
+# docs/DEMO.md
+# docs/screenshots/

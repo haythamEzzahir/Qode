@@ -1,0 +1,25 @@
+name: qode
+description: "Qode - programming quiz app (ENIAD team project)"
+publish_to: 'none'
+
+# Foundations version. It becomes 1.0.0+1 at the final delivery.
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.7.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.6          # state management (ChangeNotifier)
+  shared_preferences: ^2.3.2 # local onboarding flag, accounts, session only
+  share_plus: ^10.0.2        # phone share menu
+  http: ^1.2.2               # only network call: AI backend
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
