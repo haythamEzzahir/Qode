@@ -41,7 +41,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             TabBar(
               labelColor: AppColors.primary,
               unselectedLabelColor: AppColors.textSecondary,
-              tabs: const [Tab(text: 'Semaine'), Tab(text: 'Tout temps')],
+              tabs: [
+                Tab(text: LeaderboardPeriod.weekly.label),
+                Tab(text: LeaderboardPeriod.allTime.label),
+              ],
               onTap: (index) {
                 setState(() {
                   _period =

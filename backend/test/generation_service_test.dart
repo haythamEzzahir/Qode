@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:qode_backend/ai_client.dart';
 import 'package:qode_backend/generation_service.dart';
 import 'package:qode_backend/request.dart';
@@ -96,6 +98,26 @@ void main() {
       GenerationService(aiClient: ai).generate(request),
       throwsA(isA<GenerationException>()),
     );
+  });
+
+  test('checks lengths after trimming', () async {
+    final content = jsonEncode(<String, dynamic>{
+      'questions': <Map<String, dynamic>>[
+        for (var index = 0; index < 2; index++)
+          <String, dynamic>{
+            'statement': ' ${'S' * 299} ',
+            'options': <String>[' A ', 'B', 'C', 'D'],
+            'correctIndex': 0,
+            'explanation': ' ${'E' * 499} ',
+          },
+      ],
+    });
+    final ai = FakeAiClient(<String>[content]);
+    final questions = await GenerationService(aiClient: ai).generate(request);
+
+    expect(questions.first.statement.length, 299);
+    expect(questions.first.explanation.length, 499);
+    expect(questions.first.options.first, 'A');
   });
 
   test('does not retry a provider failure', () async {

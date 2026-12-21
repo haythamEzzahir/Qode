@@ -63,10 +63,11 @@ class _PodiumPlace extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Card(
         child: Container(
-          height: height,
+          constraints: BoxConstraints(minHeight: height),
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Icon(Icons.emoji_events, color: color, size: 20),

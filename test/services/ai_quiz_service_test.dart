@@ -31,8 +31,13 @@ List<Map<String, dynamic>> _questions([int count = 5]) {
 AiQuizService _service(
   http.Client client, {
   Duration timeout = const Duration(seconds: 5),
+  Uri? baseUrl,
 }) {
-  return AiQuizService(baseUrl: _baseUrl, client: client, timeout: timeout);
+  return AiQuizService(
+    baseUrl: baseUrl ?? _baseUrl,
+    client: client,
+    timeout: timeout,
+  );
 }
 
 void main() {
@@ -68,6 +73,21 @@ void main() {
     expect(questions.map((question) => question.id).toSet(), hasLength(5));
   });
 
+  test('keeps the base URL path when building the endpoint', () async {
+    http.Request? captured;
+    final mock = MockClient((request) async {
+      captured = request;
+      return http.Response(_body(_questions()), 200);
+    });
+
+    await _service(
+      mock,
+      baseUrl: Uri.parse('http://10.0.2.2:8080/base'),
+    ).generate(language: 'Dart', level: Level.beginner, count: 5);
+
+    expect(captured!.url.toString(), 'http://10.0.2.2:8080/base/api/generate');
+  });
+
   test('rejects a blank language without a network call', () async {
     var calls = 0;
     final mock = MockClient((_) async {
@@ -77,6 +97,22 @@ void main() {
 
     await expectLater(
       _service(mock).generate(language: '   ', level: Level.beginner, count: 5),
+      throwsA(isA<AiQuizException>()),
+    );
+    expect(calls, 0);
+  });
+
+  test('rejects an over-long language without a network call', () async {
+    var calls = 0;
+    final mock = MockClient((_) async {
+      calls++;
+      return http.Response(_body(_questions()), 200);
+    });
+
+    await expectLater(
+      _service(
+        mock,
+      ).generate(language: 'D' * 31, level: Level.beginner, count: 5),
       throwsA(isA<AiQuizException>()),
     );
     expect(calls, 0);
