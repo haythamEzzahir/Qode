@@ -77,10 +77,10 @@ class GenerationService {
   GeneratedQuestion _parseQuestion(Object? item) {
     if (item is! Map<String, dynamic>) throw const _InvalidAiOutput();
 
-    final statement = item['statement'];
-    if (statement is! String ||
-        statement.trim().isEmpty ||
-        statement.length > maxStatementLength) {
+    final rawStatement = item['statement'];
+    if (rawStatement is! String) throw const _InvalidAiOutput();
+    final statement = rawStatement.trim();
+    if (statement.isEmpty || statement.length > maxStatementLength) {
       throw const _InvalidAiOutput();
     }
 
@@ -90,12 +90,12 @@ class GenerationService {
     }
     final options = <String>[];
     for (final rawOption in rawOptions) {
-      if (rawOption is! String ||
-          rawOption.trim().isEmpty ||
-          rawOption.length > maxOptionLength) {
+      if (rawOption is! String) throw const _InvalidAiOutput();
+      final option = rawOption.trim();
+      if (option.isEmpty || option.length > maxOptionLength) {
         throw const _InvalidAiOutput();
       }
-      options.add(rawOption.trim());
+      options.add(option);
     }
     final normalized = options.map((option) => option.toLowerCase()).toSet();
     if (normalized.length != options.length) throw const _InvalidAiOutput();
@@ -105,18 +105,18 @@ class GenerationService {
       throw const _InvalidAiOutput();
     }
 
-    final explanation = item['explanation'];
-    if (explanation is! String ||
-        explanation.trim().isEmpty ||
-        explanation.length > maxExplanationLength) {
+    final rawExplanation = item['explanation'];
+    if (rawExplanation is! String) throw const _InvalidAiOutput();
+    final explanation = rawExplanation.trim();
+    if (explanation.isEmpty || explanation.length > maxExplanationLength) {
       throw const _InvalidAiOutput();
     }
 
     return GeneratedQuestion(
-      statement: statement.trim(),
+      statement: statement,
       options: options,
       correctIndex: correctIndex,
-      explanation: explanation.trim(),
+      explanation: explanation,
     );
   }
 

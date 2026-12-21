@@ -2,11 +2,19 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:qode_backend/ai_client.dart';
 import 'package:qode_backend/api_handler.dart';
 import 'package:qode_backend/generation_service.dart';
 import 'package:test/test.dart';
 
 import 'support/fake_ai_client.dart';
+
+class _FailingAiClient implements AiClient {
+  @override
+  Future<String> complete(String prompt) async {
+    throw const AiClientException('Le fournisseur IA est indisponible.');
+  }
+}
 
 void main() {
   late HttpServer server;
@@ -108,5 +116,41 @@ void main() {
     expect(response.statusCode, 502);
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     expect(decoded, containsPair('error', isA<String>()));
+  });
+
+  test('returns 502 when the AI provider fails', () async {
+    final failingServer = await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      0,
+    );
+    final handler = ApiHandler(
+      generationService: GenerationService(aiClient: _FailingAiClient()),
+    );
+    failingServer.listen((request) async {
+      await handler.handle(request);
+    });
+    final failingClient = http.Client();
+    try {
+      final response = await failingClient.post(
+        Uri(
+          scheme: 'http',
+          host: failingServer.address.host,
+          port: failingServer.port,
+        ).resolve('/api/generate'),
+        headers: <String, String>{'Content-Type': 'application/json'},
+        body: jsonEncode(<String, dynamic>{
+          'language': 'Dart',
+          'level': 'beginner',
+          'count': 5,
+        }),
+      );
+
+      expect(response.statusCode, 502);
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      expect(decoded, containsPair('error', isA<String>()));
+    } finally {
+      failingClient.close();
+      await failingServer.close();
+    }
   });
 }

@@ -21,7 +21,7 @@ class HttpAiClient implements AiClient {
     required this.client,
     String? endpoint,
     String? model,
-    this.timeout = const Duration(seconds: 60),
+    this.timeout = const Duration(seconds: 25),
   }) : assert(apiKey.isNotEmpty),
        endpoint = endpoint ?? _defaultEndpoint,
        model = model ?? _defaultModel;

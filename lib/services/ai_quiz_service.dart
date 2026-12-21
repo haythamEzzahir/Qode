@@ -25,7 +25,6 @@ class AiQuizService {
   });
 
   static const List<int> allowedCounts = [5, 10, 15, 20];
-  static const String _generatePath = 'api/generate';
 
   final Uri baseUrl;
   final http.Client? client;
@@ -40,6 +39,11 @@ class AiQuizService {
     if (trimmedLanguage.isEmpty) {
       throw const AiQuizException('Le langage est obligatoire.');
     }
+    if (trimmedLanguage.length > 30) {
+      throw const AiQuizException(
+        'Le langage est trop long (30 caractères max).',
+      );
+    }
     if (!allowedCounts.contains(count)) {
       throw const AiQuizException('Le nombre de questions est invalide.');
     }
@@ -49,7 +53,7 @@ class AiQuizService {
     try {
       final response = await httpClient
           .post(
-            baseUrl.resolve(_generatePath),
+            _generateUri(),
             headers: <String, String>{
               'Content-Type': 'application/json',
               'Accept': 'application/json',
@@ -83,6 +87,14 @@ class AiQuizService {
     } finally {
       if (ownsClient) httpClient.close();
     }
+  }
+
+  Uri _generateUri() {
+    final basePath =
+        baseUrl.path.endsWith('/')
+            ? baseUrl.path.substring(0, baseUrl.path.length - 1)
+            : baseUrl.path;
+    return baseUrl.replace(path: '$basePath/api/generate');
   }
 
   List<Question> _parseQuestions(

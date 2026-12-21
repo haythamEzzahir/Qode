@@ -22,7 +22,7 @@ jobs:
       - name: Backend checks
         working-directory: backend
         run: |
-          dart pub get
+          dart pub get --enforce-lockfile
           dart format --output=none --set-exit-if-changed .
           dart analyze
           dart test

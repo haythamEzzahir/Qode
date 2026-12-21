@@ -19,7 +19,9 @@ Environment variables:
 | `AI_MODEL` | no | `gpt-4o-mini` | Model name sent to the provider |
 | `PORT` | no | `8080` | Listening port |
 
-The AI client is injected, so tests use a fake client and never call a real provider or need a key. The provider is configurable because the contracts specify the endpoint, not the vendor.
+The AI client is injected, so tests use a fake client and never call a real provider or need a key. The provider is configurable because the contracts specify the endpoint, not the vendor. Each provider request times out after 25 seconds, so the single retry finishes inside the Flutter client's 60-second timeout.
+
+The server has no authentication and listens on all IPv4 interfaces so a physical phone on the LAN can reach it. Run it only on a trusted network and never expose it publicly.
 
 ## Endpoint
 

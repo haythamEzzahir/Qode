@@ -16,7 +16,7 @@ Optional, if time allows: `04-leaderboard.png` (Weekly / All Time) and `05-ai-qu
 
 1. Start from a clean app install so the demo dataset is intact.
 2. Run on a real Android phone/emulator or iOS simulator: `flutter run --release`.
-3. Use the device's native resolution; hide the keyboard and any debug banner.
+3. Use the device's native resolution and hide the keyboard.
 4. Keep the UI in French and capture the whole device screen, not a cropped widget.
 5. Save the PNGs with the exact names above in this folder.
 6. Confirm each screenshot matches the current `develop` build before the demo.

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'ai_client.dart';
 import 'generation_service.dart';
 import 'request.dart';
 
@@ -53,6 +54,12 @@ class ApiHandler {
         error.message,
       );
     } on GenerationException catch (error) {
+      await _respondSafely(
+        request.response,
+        HttpStatus.badGateway,
+        error.message,
+      );
+    } on AiClientException catch (error) {
       await _respondSafely(
         request.response,
         HttpStatus.badGateway,

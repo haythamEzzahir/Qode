@@ -18,6 +18,21 @@ Widget _wrap(Widget child) {
   return MaterialApp(theme: AppTheme.light(), home: Scaffold(body: child));
 }
 
+Widget _wrapScaled(Widget content) {
+  return MaterialApp(
+    theme: AppTheme.light(),
+    builder: (context, child) {
+      return MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: const TextScaler.linear(2.0)),
+        child: child!,
+      );
+    },
+    home: Scaffold(body: content),
+  );
+}
+
 void main() {
   testWidgets('LeaderboardRow shows rank, name, points and quiz count', (
     tester,
@@ -74,6 +89,22 @@ void main() {
     expect(find.text('1er'), findsOneWidget);
     expect(find.text('2e'), findsNothing);
     expect(find.text('3e'), findsNothing);
+  });
+
+  testWidgets('Podium does not overflow with large text', (tester) async {
+    await tester.pumpWidget(
+      _wrapScaled(
+        Podium(
+          topThree: <LeaderboardEntry>[
+            _entry('Alice', 300),
+            _entry('Bob', 200),
+            _entry('Chloé', 100),
+          ],
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Podium with no entries is safe', (tester) async {
