@@ -38,11 +38,13 @@ const String _aiBackendUrl = String.fromEnvironment(
 );
 
 void main() {
-  runApp(const QodeApp());
+  runApp(const QodeApp(initialRoute: AppRoutes.home));
 }
 
 class QodeApp extends StatelessWidget {
-  const QodeApp({super.key});
+  const QodeApp({super.key, this.initialRoute = AppRoutes.splash});
+
+  final String initialRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +71,7 @@ class QodeApp extends StatelessWidget {
         title: 'Qode',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
-        initialRoute: AppRoutes.splash,
+        initialRoute: initialRoute,
         onGenerateRoute: _onGenerateRoute,
       ),
     );
