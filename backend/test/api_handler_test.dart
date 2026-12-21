@@ -1,0 +1,112 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:qode_backend/api_handler.dart';
+import 'package:qode_backend/generation_service.dart';
+import 'package:test/test.dart';
+
+import 'support/fake_ai_client.dart';
+
+void main() {
+  late HttpServer server;
+  late http.Client client;
+  late Uri baseUrl;
+  late FakeAiClient ai;
+
+  setUp(() async {
+    ai = FakeAiClient(<String>[aiContent(5), aiContent(5)]);
+    final handler = ApiHandler(
+      generationService: GenerationService(aiClient: ai),
+    );
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      await handler.handle(request);
+    });
+    client = http.Client();
+    baseUrl = Uri(scheme: 'http', host: server.address.host, port: server.port);
+  });
+
+  tearDown(() async {
+    client.close();
+    await server.close();
+  });
+
+  Future<http.Response> post(Map<String, dynamic> body) {
+    return client.post(
+      baseUrl.resolve('/api/generate'),
+      headers: <String, String>{'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
+  }
+
+  test('generates questions for a valid request', () async {
+    final response = await post(<String, dynamic>{
+      'language': 'Dart',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 200);
+    expect(response.headers['content-type'], contains('application/json'));
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    final questions = decoded['questions'] as List<dynamic>;
+    expect(questions, hasLength(5));
+    expect(
+      questions.first as Map<String, dynamic>,
+      containsPair('correctIndex', 0),
+    );
+  });
+
+  test('returns 405 for a wrong method', () async {
+    final response = await client.get(baseUrl.resolve('/api/generate'));
+
+    expect(response.statusCode, 405);
+    expect(response.headers['allow'], contains('POST'));
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    expect(decoded, containsPair('error', isA<String>()));
+  });
+
+  test('returns 404 for an unknown route', () async {
+    final response = await client.post(baseUrl.resolve('/unknown'), body: '{}');
+
+    expect(response.statusCode, 404);
+  });
+
+  test('returns 400 for malformed JSON', () async {
+    final response = await client.post(
+      baseUrl.resolve('/api/generate'),
+      body: '{',
+    );
+
+    expect(response.statusCode, 400);
+  });
+
+  test('returns 400 for an invalid field', () async {
+    final response = await post(<String, dynamic>{
+      'language': '',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 400);
+    expect(response.body, contains('Le langage est obligatoire.'));
+  });
+
+  test('returns 502 when the AI output stays invalid', () async {
+    ai.contents
+      ..clear()
+      ..add('not json')
+      ..add('still not json');
+
+    final response = await post(<String, dynamic>{
+      'language': 'Dart',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 502);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    expect(decoded, containsPair('error', isA<String>()));
+  });
+}
