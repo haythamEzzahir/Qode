@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_theme.dart';
+
+/// One programming language of the AI quiz grid.
 class LanguageOptionCard extends StatelessWidget {
   const LanguageOptionCard({
     super.key,
@@ -14,6 +17,39 @@ class LanguageOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox.shrink();
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.code, size: 32, color: AppColors.primary),
+                const SizedBox(height: 8),
+                Text(
+                  language,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

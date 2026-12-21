@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/level.dart';
 
+/// One level choice: Débutant, Intermédiaire or Avancé.
 class LevelChip extends StatelessWidget {
   const LevelChip({
     super.key,
@@ -16,6 +17,10 @@ class LevelChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox.shrink();
+    return ChoiceChip(
+      label: Text(level.label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+    );
   }
 }
