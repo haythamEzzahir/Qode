@@ -1,26 +1,28 @@
 # CI = automatic checks run by GitHub on its own servers.
-# Idea: after every push / pull request, GitHub repeats the same
-# commands you type locally, in the same order:
-#   flutter pub get  ->  dart format  ->  flutter analyze  ->  flutter test
+# The Flutter app and the AI backend are two Dart packages, so they are
+# checked separately: flutter pub get -> dart format -> flutter analyze -> flutter test.
 # If one command fails, the whole check is red and the PR must wait.
 name: CI
 
-# Start the check on a push and on a pull request.
 on: [push, pull_request]
 
 jobs:
   check: # The job name "check" is required by branch protection ("CI / check").
-    runs-on: ubuntu-latest # GitHub gives us a fresh Linux computer.
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4 # 1. Download our code on that computer.
-      - uses: subosito/flutter-action@v2 # 2. Install Flutter 3.29.0.
-        with: # Pinned version = same Flutter as the team (not "latest").
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
           channel: stable
           flutter-version: '3.29.0'
-      - run: flutter pub get # 3. Download packages (provider, etc.).
-      - run: dart format --output=none --set-exit-if-changed . # 4. Code formatted?
-      - run: flutter analyze # 5. Errors or lints?
-      - run: flutter test # 6. All tests pass?
-
-# The AI backend in backend/ is a separate Dart package (Day 4); its checks
-# (dart format, dart analyze, dart test) run locally and are part of T-40 review.
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze lib test # backend/ is a separate package
+      - run: flutter test
+      - name: Backend checks
+        working-directory: backend
+        run: |
+          dart pub get --enforce-lockfile
+          dart format --output=none --set-exit-if-changed .
+          dart analyze
+          dart test
