@@ -21,9 +21,23 @@ class YourQuizzesScreen extends StatelessWidget {
     final catalog = context.watch<QuizCatalogProvider>();
     final history = context.watch<HistoryProvider>();
     final quizzes = catalog.quizzes;
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Vos quiz')),
+      appBar: AppBar(
+        toolbarHeight: 78,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Vos quiz'),
+            const SizedBox(height: 2),
+            Text(
+              'Retrouvez et gérez vos créations.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
       bottomNavigationBar: QodeBottomBar(
         currentIndex: 1,
         onTabSelected: (index) {
@@ -47,12 +61,12 @@ class YourQuizzesScreen extends StatelessWidget {
                     () => Navigator.of(context).pushNamed(AppRoutes.create),
               )
               : GridView.builder(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 440,
-                  mainAxisExtent: 190,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
+                  mainAxisExtent: 206,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
                 ),
                 itemCount: quizzes.length,
                 itemBuilder: (context, index) {
@@ -145,77 +159,170 @@ class _QuizGridTile extends StatelessWidget {
         questionCount > 1
             ? '$questionCount questions'
             : '$questionCount question';
+    final visual = _QuizVisual.forLanguage(quiz.language);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      quiz.title,
-                      style: theme.textTheme.titleMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.navy.withValues(alpha: 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            visual.color.withValues(alpha: 0.20),
+                            visual.color.withValues(alpha: 0.08),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(visual.icon, color: visual.color, size: 24),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      quiz.source.label,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: AppColors.primary,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            quiz.title,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${quiz.language} • ${quiz.level.label}',
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${quiz.language} • ${quiz.level.label}',
-                style: theme.textTheme.bodySmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 4),
-              Text(questionLabel, style: theme.textTheme.bodySmall),
-              const Spacer(),
-              Row(
-                children: [
-                  if (attemptValue != null)
-                    TextButton.icon(
-                      onPressed: () => onResult(attemptValue),
-                      icon: const Icon(Icons.emoji_events_outlined, size: 18),
-                      label: const Text('Résultat'),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        quiz.source.label,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: onManage,
-                    icon: const Icon(Icons.tune, size: 18),
-                    label: const Text('Gérer'),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceWarm,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        questionLabel,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Row(
+                  children: [
+                    if (attemptValue != null)
+                      TextButton.icon(
+                        onPressed: () => onResult(attemptValue),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          minimumSize: const Size(0, 36),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: const Icon(Icons.emoji_events_outlined, size: 18),
+                        label: const Text('Résultat'),
+                      ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: onManage,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: const Size(0, 36),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: const Icon(Icons.tune_rounded, size: 18),
+                      label: const Text('Gérer'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+}
+
+class _QuizVisual {
+  const _QuizVisual(this.icon, this.color);
+
+  final IconData icon;
+  final Color color;
+
+  static _QuizVisual forLanguage(String language) {
+    switch (language.toLowerCase()) {
+      case 'dart':
+        return const _QuizVisual(Icons.code_rounded, AppColors.primary);
+      case 'python':
+        return const _QuizVisual(Icons.terminal_rounded, Color(0xFF14B8A6));
+      case 'javascript':
+        return const _QuizVisual(Icons.javascript_rounded, Color(0xFFF59E0B));
+      case 'java':
+        return const _QuizVisual(Icons.coffee_rounded, AppColors.accent);
+      default:
+        return const _QuizVisual(Icons.quiz_rounded, AppColors.primary);
+    }
   }
 }
