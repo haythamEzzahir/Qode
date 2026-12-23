@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:qode/core/app_routes.dart';
 import 'package:qode/core/app_theme.dart';
 import 'package:qode/data/demo_dataset.dart';
+import 'package:qode/models/level.dart';
 import 'package:qode/models/quiz_attempt.dart';
 import 'package:qode/providers/auth_provider.dart';
 import 'package:qode/providers/history_provider.dart';
@@ -48,16 +49,32 @@ Widget _app({HistoryProvider? history, QuizCatalogProvider? catalog}) {
             (_) => const Scaffold(body: Text('Manage route')),
         AppRoutes.play: (_) => const Scaffold(body: Text('Play route')),
         AppRoutes.result: (_) => const Scaffold(body: Text('Result route')),
-        AppRoutes.aiLanguage: (_) => const Scaffold(body: Text('AI route')),
+        AppRoutes.aiQuiz: (_) => const Scaffold(body: Text('AI route')),
       },
     ),
   );
 }
 
-QuizAttempt _attempt() {
+/// The built-in quizzes plus one quiz made by the user.
+({QuizCatalogProvider catalog, String quizId}) _withPersonalQuiz() {
+  final catalog = QuizCatalogProvider(
+    seedQuestions: seedQuestions,
+    seedQuizzes: seedQuizzes,
+  );
+  final quiz = catalog.addAiQuiz(
+    language: 'Dart',
+    level: Level.beginner,
+    questions: seedQuestions.take(5).toList(),
+  );
+  return (catalog: catalog, quizId: quiz.id);
+}
+
+const _title = 'Quiz IA – Dart (Débutant)';
+
+QuizAttempt _attempt(String quizId) {
   return QuizAttempt(
     id: 'attempt-1',
-    quizId: seedQuizzes.first.id,
+    quizId: quizId,
     questions: seedQuestions.take(5).toList(),
     answers: const [1, 1, 1, 1, 1],
     date: DateTime(2026, 1, 13),
@@ -80,6 +97,16 @@ void main() {
     expect(find.text('Create route'), findsOneWidget);
   });
 
+  testWidgets('Built-in quizzes are not listed as your quizzes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('aucun quiz'), findsOneWidget);
+    expect(find.text('Dart – Débutant'), findsNothing);
+  });
+
   testWidgets('Your quizzes shows quiz details and result action', (
     tester,
   ) async {
@@ -88,10 +115,17 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_app(history: _FixedHistoryProvider([_attempt()])));
+    final (:catalog, :quizId) = _withPersonalQuiz();
+    await tester.pumpWidget(
+      _app(
+        catalog: catalog,
+        history: _FixedHistoryProvider([_attempt(quizId)]),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('Dart – Débutant'), findsOneWidget);
+    expect(find.text(_title), findsOneWidget);
+    expect(find.text('Dart – Débutant'), findsNothing);
     expect(find.text('5 questions'), findsWidgets);
     expect(find.text('Résultat'), findsOneWidget);
     expect(find.text('Gérer'), findsWidgets);
@@ -108,7 +142,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_app());
+    await tester.pumpWidget(_app(catalog: _withPersonalQuiz().catalog));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Gérer').first);
@@ -123,10 +157,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_app());
+    await tester.pumpWidget(_app(catalog: _withPersonalQuiz().catalog));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Dart – Débutant'));
+    await tester.tap(find.text(_title));
     await tester.pumpAndSettle();
 
     expect(find.text('Play route'), findsOneWidget);

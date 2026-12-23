@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_routes.dart';
@@ -10,12 +11,12 @@ import 'providers/history_provider.dart';
 import 'providers/quiz_catalog_provider.dart';
 import 'providers/quiz_session_provider.dart';
 import 'screens/ai_generating_screen.dart';
-import 'screens/ai_language_screen.dart';
-import 'screens/ai_level_screen.dart';
+import 'screens/ai_quiz_screen.dart';
 import 'screens/correction_screen.dart';
 import 'screens/create_quiz_details_screen.dart';
 import 'screens/create_quiz_question_screen.dart';
 import 'screens/enter_code_screen.dart';
+import 'screens/edit_profile_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/leaderboard_screen.dart';
@@ -23,12 +24,14 @@ import 'screens/login_screen.dart';
 import 'screens/manage_questions_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/play_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/question_form_screen.dart';
 import 'screens/quiz_found_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/result_screen.dart';
 import 'screens/share_quiz_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/technology_screen.dart';
 import 'screens/your_quizzes_screen.dart';
 import 'services/ai_quiz_service.dart';
 
@@ -38,7 +41,7 @@ const String _aiBackendUrl = String.fromEnvironment(
 );
 
 void main() {
-  runApp(const QodeApp(initialRoute: AppRoutes.home));
+  runApp(const QodeApp());
 }
 
 class QodeApp extends StatelessWidget {
@@ -73,6 +76,12 @@ class QodeApp extends StatelessWidget {
         theme: AppTheme.light(),
         initialRoute: initialRoute,
         onGenerateRoute: _onGenerateRoute,
+        // Screens without an AppBar also get dark status bar icons.
+        builder:
+            (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.dark,
+              child: child!,
+            ),
       ),
     );
   }
@@ -128,12 +137,11 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
       );
     case AppRoutes.history:
       return _page(settings, const HistoryScreen());
-    case AppRoutes.aiLanguage:
-      return _page(settings, const AiLanguageScreen());
-    case AppRoutes.aiLevel:
+    case AppRoutes.aiQuiz:
+      final language = _stringArg(settings.arguments);
       return _page(
         settings,
-        AiLevelScreen(language: _stringArg(settings.arguments)),
+        AiQuizScreen(language: language.isEmpty ? null : language),
       );
     case AppRoutes.aiGenerating:
       return _page(settings, const AiGeneratingScreen());
@@ -149,6 +157,15 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
               ? arguments
               : const QuestionFormArgs(quizId: '');
       return _page(settings, QuestionFormScreen(args: args));
+    case AppRoutes.technology:
+      return _page(
+        settings,
+        TechnologyScreen(technology: _stringArg(settings.arguments)),
+      );
+    case AppRoutes.profile:
+      return _page(settings, const ProfileScreen());
+    case AppRoutes.editProfile:
+      return _page(settings, const EditProfileScreen());
     default:
       return _page(
         settings,

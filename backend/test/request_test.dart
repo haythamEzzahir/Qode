@@ -86,4 +86,66 @@ void main() {
       throwsA(isA<RequestValidationException>()),
     );
   });
+
+  test('accepts a prompt without a language', () {
+    final request = GenerationRequest.fromJson(<String, dynamic>{
+      'prompt': '  Les branches Git ',
+      'language': ' ',
+      'level': 'beginner',
+      'count': 5,
+    });
+    expect(request.prompt, 'Les branches Git');
+    expect(request.language, isNull);
+  });
+
+  test('rejects an over-long or invalid prompt', () {
+    for (final prompt in <Object>['P' * 501, 12]) {
+      expect(
+        () => GenerationRequest.fromJson(<String, dynamic>{
+          'prompt': prompt,
+          'language': 'Dart',
+          'level': 'beginner',
+          'count': 5,
+        }),
+        throwsA(
+          isA<RequestValidationException>().having(
+            (error) => error.field,
+            'field',
+            'prompt',
+          ),
+        ),
+      );
+    }
+  });
+
+  test('parses clarifications and rejects invalid ones', () {
+    GenerationRequest parse(Object? clarifications) =>
+        GenerationRequest.fromJson(<String, dynamic>{
+          'prompt': 'Les classes',
+          'level': 'beginner',
+          'count': 5,
+          'clarifications': clarifications,
+        });
+    const valid = <String, dynamic>{'question': 'Quel ?', 'answer': ' Java '};
+
+    expect(parse(null).clarifications, isEmpty);
+    expect(parse(<Object>[valid]).clarifications.single.answer, 'Java');
+    for (final invalid in <Object>[
+      'Java',
+      <Object>['Java'],
+      <Object>[valid, valid, valid],
+      <Object>[
+        <String, dynamic>{'question': 'Quel ?', 'answer': ' '},
+      ],
+      <Object>[
+        <String, dynamic>{'question': 'Quel ?', 'answer': 'J' * 301},
+      ],
+    ]) {
+      expect(
+        () => parse(invalid),
+        throwsA(isA<RequestValidationException>()),
+        reason: '$invalid',
+      );
+    }
+  });
 }

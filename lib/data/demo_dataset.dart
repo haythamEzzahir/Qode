@@ -1,6 +1,7 @@
 import '../models/level.dart';
 import '../models/question.dart';
 import '../models/quiz.dart';
+import 'predefined_quizzes.dart';
 
 final List<Question> seedQuestions = <Question>[
   Question(
@@ -219,6 +220,7 @@ final List<Question> seedQuestions = <Question>[
     language: 'Java',
     level: Level.beginner,
   ),
+  ...predefinedQuestions,
 ];
 
 final List<Quiz> seedQuizzes = <Quiz>[
@@ -278,4 +280,5 @@ final List<Quiz> seedQuizzes = <Quiz>[
     ],
     createdAt: DateTime(2026, 1, 9),
   ),
+  ...predefinedQuizzes,
 ];

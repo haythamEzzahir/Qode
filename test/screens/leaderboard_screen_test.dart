@@ -12,7 +12,7 @@ Widget _app() {
       AppRoutes.home: (_) => const Scaffold(body: Text('Home route')),
       AppRoutes.yourQuizzes: (_) => const Scaffold(body: Text('Quizzes route')),
       AppRoutes.create: (_) => const Scaffold(body: Text('Create route')),
-      AppRoutes.aiLanguage: (_) => const Scaffold(body: Text('AI route')),
+      AppRoutes.aiQuiz: (_) => const Scaffold(body: Text('AI route')),
     },
   );
 }

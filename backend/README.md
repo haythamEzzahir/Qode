@@ -17,7 +17,27 @@ Environment variables:
 | `AI_API_KEY` | yes | — | Key for the AI provider; never commit it |
 | `AI_API_URL` | no | OpenAI-compatible chat completions endpoint | Override the provider endpoint |
 | `AI_MODEL` | no | `gpt-4o-mini` | Model name sent to the provider |
+| `AI_REASONING_EFFORT` | no | not sent | `none` turns off thinking, for models that think by default |
 | `PORT` | no | `8080` | Listening port |
+
+### Example with DeepSeek
+
+Save this in `backend/.env`, which git ignores, and add your key:
+
+```bash
+AI_API_KEY=
+AI_API_URL=https://api.deepseek.com/chat/completions
+AI_MODEL=deepseek-flash
+AI_REASONING_EFFORT=none
+```
+
+Then start the server:
+
+```bash
+set -a; source .env; set +a; dart run bin/server.dart
+```
+
+The app uses `http://10.0.2.2:8080` (Android emulator) by default. On the iOS simulator, run it with `flutter run --dart-define=AI_BACKEND_URL=http://localhost:8080`.
 
 The AI client is injected, so tests use a fake client and never call a real provider or need a key. The provider is configurable because the contracts specify the endpoint, not the vendor. Each provider request times out after 25 seconds, so the single retry finishes inside the Flutter client's 60-second timeout.
 
@@ -33,7 +53,9 @@ Request:
 { "language": "Dart", "level": "beginner", "count": 5 }
 ```
 
-- `language`: non-empty after trim, max 30 characters.
+- `language`: max 30 characters. Optional when `prompt` is present.
+- `prompt`: optional, max 500 characters. What the user wants in the quiz, in their own words.
+- `clarifications`: optional, max 2 items `{ "question": "...", "answer": "..." }` (max 300 characters each). The questions already asked by the AI, with the user's answers.
 - `level`: `beginner`, `intermediate` or `advanced`.
 - `count`: `5`, `10`, `15` or `20`.
 
@@ -51,6 +73,21 @@ Success (200):
   ]
 }
 ```
+
+With a `prompt`, the response also has a `title` (max 80 characters) and a `language` (max 30), each left out when the AI gives no usable value. A prompt that is not about programming returns 400.
+
+When a `prompt` is not clear enough, the response (200) has no `questions` but a question for the user, with up to 4 possible answers:
+
+```json
+{
+  "clarification": {
+    "question": "Dans quel langage voulez-vous réviser les classes ?",
+    "suggestions": ["Java", "Python", "C++"]
+  }
+}
+```
+
+Send the same request again with the answer in `clarifications`. After 2 answers the AI no longer asks and generates the quiz.
 
 Every question has exactly 4 distinct non-empty options (max 120 characters), a `correctIndex` from 0 to 3, a statement (max 300 characters) and an explanation (max 500 characters). The response length must equal `count`. The Flutter client adds ids, language, level and `source = ai`.
 

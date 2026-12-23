@@ -52,9 +52,11 @@ void main() {
       );
     });
 
-    final questions = await _service(
+    final result = await _service(
       mock,
     ).generate(language: ' Dart ', level: Level.beginner, count: 5);
+    final questions = result.questions;
+    expect(result.title, isNull);
 
     expect(captured!.method, 'POST');
     expect(captured!.url.toString(), 'http://10.0.2.2:8080/api/generate');
@@ -253,12 +255,97 @@ void main() {
     final service = _service(mock);
 
     await service.generate(language: 'Dart', level: Level.beginner, count: 5);
-    final questions = await service.generate(
+    final result = await service.generate(
       language: 'Dart',
       level: Level.beginner,
       count: 5,
     );
 
-    expect(questions, hasLength(5));
+    expect(result.questions, hasLength(5));
+  });
+
+  test('sends a prompt and reads the title and language', () async {
+    http.Request? captured;
+    final mock = MockClient((request) async {
+      captured = request;
+      return http.Response(
+        jsonEncode(<String, dynamic>{
+          'title': 'Les branches Git',
+          'language': 'Git',
+          'questions': _questions(),
+        }),
+        200,
+      );
+    });
+
+    final result = await _service(
+      mock,
+    ).generate(prompt: ' Les branches ', level: Level.advanced, count: 5);
+
+    expect(jsonDecode(captured!.body), <String, dynamic>{
+      'prompt': 'Les branches',
+      'level': 'advanced',
+      'count': 5,
+    });
+    expect(result.title, 'Les branches Git');
+    expect(result.questions.every((q) => q.language == 'Git'), isTrue);
+  });
+
+  test('a prompt works without a title or language in the answer', () async {
+    final mock = MockClient(
+      (_) async => http.Response(_body(_questions()), 200),
+    );
+
+    final result = await _service(
+      mock,
+    ).generate(prompt: 'Les API REST', level: Level.beginner, count: 5);
+
+    expect(result.title, isNull);
+    expect(result.questions.first.language, AiQuizService.defaultLanguage);
+  });
+
+  test('rejects an over-long prompt without a network call', () async {
+    final mock = MockClient((_) async => fail('No call expected'));
+
+    await expectLater(
+      _service(
+        mock,
+      ).generate(prompt: 'P' * 501, level: Level.beginner, count: 5),
+      throwsA(isA<AiQuizException>()),
+    );
+  });
+
+  test('throws the question of the AI and sends the answers', () async {
+    http.Request? captured;
+    final mock = MockClient((request) async {
+      captured = request;
+      return http.Response(
+        jsonEncode(<String, dynamic>{
+          'clarification': <String, dynamic>{
+            'question': 'Quelle notion ?',
+            'suggestions': <Object>['Listes', '', 4],
+          },
+        }),
+        200,
+      );
+    });
+
+    await expectLater(
+      _service(mock).generate(
+        prompt: 'Python',
+        answers: [(question: 'Quel sujet ?', answer: ' Les bases ')],
+        level: Level.beginner,
+        count: 5,
+      ),
+      throwsA(
+        isA<AiClarification>()
+            .having((c) => c.question, 'question', 'Quelle notion ?')
+            .having((c) => c.suggestions, 'suggestions', ['Listes']),
+      ),
+    );
+    final body = jsonDecode(captured!.body) as Map<String, dynamic>;
+    expect(body['clarifications'], [
+      {'question': 'Quel sujet ?', 'answer': 'Les bases'},
+    ]);
   });
 }

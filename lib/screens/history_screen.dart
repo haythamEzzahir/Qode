@@ -6,6 +6,7 @@ import '../core/app_theme.dart';
 import '../providers/history_provider.dart';
 import '../widgets/attempt_tile.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/qode_app_bar.dart';
 
 /// N6. Every finished attempt, newest first, with a language filter and
 /// indicators (BR-07, BR-15).
@@ -25,7 +26,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     if (history.count == 0) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Historique')),
+        appBar: QodeAppBar(title: const Text('Historique')),
         body: EmptyState(
           message:
               'Aucune tentative pour le moment.\n'
@@ -45,12 +46,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final attempts = history.filter(language: selected);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Historique')),
+      appBar: QodeAppBar(title: const Text('Historique')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Row(
               children: [
                 _Indicator(label: 'Tentatives', value: '${history.count}'),
@@ -71,7 +72,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             height: 44,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
                 _LanguageChip(
                   label: 'Tous',
@@ -98,7 +99,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       onAction: () => setState(() => _language = null),
                     )
                     : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                       itemCount: attempts.length,
                       itemBuilder: (context, index) {
                         final attempt = attempts[index];

@@ -20,7 +20,7 @@ class QuizCodeBar extends StatelessWidget {
               code,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: CreateQuizColors.text,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -9,14 +11,12 @@ class _OnboardingPage {
   const _OnboardingPage({
     required this.title,
     required this.body,
-    required this.icon,
-    required this.bandColor,
+    required this.image,
   });
 
   final String title;
   final String body;
-  final IconData icon;
-  final Color bandColor;
+  final String image;
 }
 
 const List<_OnboardingPage> _pages = [
@@ -25,24 +25,21 @@ const List<_OnboardingPage> _pages = [
     body:
         'Rejoignez des quiz de programmation, gagnez des points et '
         'grimpez dans le classement.',
-    icon: Icons.waving_hand_outlined,
-    bandColor: Color(0xFFF3C6C6),
+    image: 'assets/images/intro_1.png',
   ),
   _OnboardingPage(
     title: 'Le défi quiz ultime',
     body:
         'Testez vos connaissances en Dart, Python, Java, JavaScript et '
         'bien d’autres langages.',
-    icon: Icons.psychology_alt_outlined,
-    bandColor: Color(0xFFC9CCF6),
+    image: 'assets/images/intro_2.png',
   ),
   _OnboardingPage(
     title: 'Testez-vous avec Qode',
     body:
         'Créez vos quiz, partagez-les avec un code ou générez-en avec l’IA. '
         'Le score est une aide à la révision.',
-    icon: Icons.edit_note_outlined,
-    bandColor: Color(0xFFF3C6C6),
+    image: 'assets/images/intro_3.png',
   ),
 ];
 
@@ -57,6 +54,8 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  static const double _panelRadius = 20;
+
   final PageController _controller = PageController();
   int _page = 0;
   bool _finishing = false;
@@ -95,45 +94,70 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final page = _pages[_page];
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final padding = MediaQuery.paddingOf(context);
     return Scaffold(
-      body: SafeArea(
-        // The bottom panel paints behind the system bar and pads itself.
-        bottom: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  PageView.builder(
+      body: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              // The drawing goes on behind the round corners of the panel.
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  bottom: -_panelRadius,
+                  child: PageView.builder(
                     controller: _controller,
                     itemCount: _pages.length,
                     onPageChanged: (index) => setState(() => _page = index),
                     itemBuilder:
-                        (context, index) => _Illustration(page: _pages[index]),
+                        (context, index) => Image.asset(
+                          _pages[index].image,
+                          fit: BoxFit.fitWidth,
+                          alignment: Alignment.bottomCenter,
+                          excludeFromSemantics: true,
+                        ),
                   ),
-                  Positioned(
-                    top: 12,
-                    right: 16,
-                    child: TextButton(
-                      onPressed: _finishing ? null : _finish,
-                      style: TextButton.styleFrom(
-                        backgroundColor: AppColors.surface,
-                        foregroundColor: AppColors.textPrimary,
-                        shape: const StadiumBorder(),
+                ),
+                Positioned(
+                  top: padding.top + 4,
+                  right: 16,
+                  child: TextButton(
+                    onPressed: _finishing ? null : _finish,
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: const Color(0xFF454545),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      minimumSize: const Size(64, 38),
+                      shape: const StadiumBorder(),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
                       ),
-                      child: const Text('Passer'),
                     ),
+                    child: const Text('Passer'),
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            // On small screens the text scrolls and the drawing stays visible.
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+            ),
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(_panelRadius),
               ),
             ),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(28, 32, 28, 24 + bottomInset),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                24,
+                40,
+                24,
+                math.max(16, padding.bottom),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -141,85 +165,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Text(
                     page.title,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: const Color(0xFF090A0A),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    page.body,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                      height: 1.4,
+                  // Same height on every page, so the panel does not move.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight:
+                          MediaQuery.textScalerOf(context).scale(18) * 1.25 * 3,
+                    ),
+                    child: Text(
+                      page.body,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Color(0xFF6C7072),
+                        fontSize: 18,
+                        height: 1.25,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 20),
                   Row(
                     children: [
+                      const SizedBox(width: 16),
                       _PageDots(count: _pages.length, current: _page),
                       const Spacer(),
-                      if (_isLastPage)
-                        FilledButton(
-                          onPressed: _finishing ? null : _finish,
-                          child: const Text('Commencer'),
-                        )
-                      else
-                        _NextButton(
-                          progress: (_page + 1) / _pages.length,
-                          onPressed: _next,
-                        ),
+                      _NextButton(
+                        progress: (_page + 1) / _pages.length,
+                        tooltip: _isLastPage ? 'Commencer' : 'Suivant',
+                        onPressed: _finishing ? null : _next,
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _Illustration extends StatelessWidget {
-  const _Illustration({required this.page});
-
-  final _OnboardingPage page;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        OverflowBox(
-          maxWidth: double.infinity,
-          child: Transform.rotate(
-            angle: -0.35,
-            child: Container(
-              height: 90,
-              width: 900,
-              color: page.bandColor.withValues(alpha: 0.8),
-            ),
-          ),
-        ),
-        Container(
-          width: 170,
-          height: 170,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.15),
-                blurRadius: 30,
-                offset: const Offset(0, 12),
-              ),
-            ],
-          ),
-          child: Icon(page.icon, size: 84, color: AppColors.primary),
-        ),
-      ],
     );
   }
 }
@@ -238,11 +223,14 @@ class _PageDots extends StatelessWidget {
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             margin: const EdgeInsets.only(right: 6),
-            width: i == current ? 22 : 7,
-            height: 7,
+            width: i == current ? 33 : 9,
+            height: 9,
             decoration: BoxDecoration(
-              color: i == current ? AppColors.primary : AppColors.border,
-              borderRadius: BorderRadius.circular(4),
+              color:
+                  i <= current
+                      ? AppColors.primaryDark
+                      : const Color(0xFFD9D9D9),
+              borderRadius: BorderRadius.circular(50),
             ),
           ),
       ],
@@ -250,33 +238,49 @@ class _PageDots extends StatelessWidget {
   }
 }
 
+/// Round arrow button; the ring around it shows the progress.
 class _NextButton extends StatelessWidget {
-  const _NextButton({required this.progress, required this.onPressed});
+  const _NextButton({
+    required this.progress,
+    required this.tooltip,
+    required this.onPressed,
+  });
 
   final double progress;
-  final VoidCallback onPressed;
+  final String tooltip;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 68,
-      height: 68,
+    return SizedBox.square(
+      dimension: 96,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          SizedBox.expand(
-            child: CircularProgressIndicator(
-              value: progress,
-              strokeWidth: 3,
-              color: AppColors.primary,
-              backgroundColor: AppColors.border,
+          SizedBox.square(
+            dimension: 90,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: progress),
+              duration: const Duration(milliseconds: 300),
+              builder:
+                  (_, value, _) => CircularProgressIndicator(
+                    value: value,
+                    strokeWidth: 7,
+                    strokeCap: StrokeCap.round,
+                    color: AppColors.primaryDark,
+                    backgroundColor: Colors.transparent,
+                  ),
             ),
           ),
           IconButton.filled(
-            tooltip: 'Suivant',
+            tooltip: tooltip,
             onPressed: onPressed,
-            iconSize: 26,
-            icon: const Icon(Icons.arrow_forward),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.primaryDark,
+              fixedSize: const Size.square(78),
+            ),
+            iconSize: 40,
+            icon: const Icon(Icons.arrow_forward_rounded),
           ),
         ],
       ),

@@ -68,6 +68,16 @@ class HistoryProvider extends ChangeNotifier {
     return null;
   }
 
+  /// Last attempt of a quiz, or null when it was never played.
+  QuizAttempt? latestOf(String quizId) {
+    for (final attempt in attempts) {
+      if (attempt.quizId == quizId) {
+        return attempt;
+      }
+    }
+    return null;
+  }
+
   /// Null or blank language returns every attempt.
   List<QuizAttempt> filter({String? language}) {
     final wanted = language?.trim().toLowerCase() ?? '';

@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import '../models/level.dart';
 import '../models/quiz.dart';
+import 'quiz_pill.dart';
+import 'quiz_visual.dart';
 
+/// One quiz of a list, as in the Figma "Your Quizzes" frame.
 class QuizCard extends StatelessWidget {
   const QuizCard({
     super.key,
@@ -11,6 +14,9 @@ class QuizCard extends StatelessWidget {
     required this.questionCount,
     required this.onTap,
     this.badge,
+    this.onResult,
+    this.onManage,
+    this.color = AppColors.surface,
   });
 
   final Quiz quiz;
@@ -18,137 +24,124 @@ class QuizCard extends StatelessWidget {
   final VoidCallback onTap;
   final String? badge;
 
+  /// Opens the last result. Without it, the button is hidden.
+  final VoidCallback? onResult;
+
+  /// Opens the question management. Without it, the button is hidden.
+  final VoidCallback? onManage;
+
+  /// White on the cream background, grey on a white sheet.
+  final Color color;
+
   @override
   Widget build(BuildContext context) {
     final badgeLabel = badge;
-    final theme = Theme.of(context);
-    final questionLabel =
-        questionCount > 1
-            ? '$questionCount questions'
-            : '$questionCount question';
-    final visual = _QuizVisual.forLanguage(quiz.language);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.navy.withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Material(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Container(
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        visual.color.withValues(alpha: 0.20),
-                        visual.color.withValues(alpha: 0.08),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Icon(visual.icon, color: visual.color, size: 26),
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(7, 7, 4, 7),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFEDEDFB), width: 2),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                child: Row(
+                  children: [
+                    QuizVisual(language: quiz.language),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Text(
-                              quiz.title,
-                              style: theme.textTheme.titleMedium,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                          Text(
+                            quiz.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF3D3D3D),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                          if (badgeLabel != null) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(
-                                  alpha: 0.10,
-                                ),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                badgeLabel,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        '${quiz.language} • ${quiz.level.label}',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceWarm,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              questionLabel,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceWarm,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 17,
-                              color: AppColors.primary,
-                            ),
+                          const SizedBox(height: 4),
+                          Text(
+                            questionCount > 1
+                                ? '$questionCount questions'
+                                : '$questionCount question',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    if (onResult != null)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * 0.34,
+                        ),
+                        child: _CardButton(
+                          icon: const ImageIcon(
+                            AssetImage('assets/images/nav_leaderboard.png'),
+                            size: 22,
+                          ),
+                          label: 'Résultat',
+                          onPressed: onResult,
+                        ),
+                      )
+                    else
+                      const Padding(
+                        padding: EdgeInsets.only(right: 8),
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 8),
+              // The buttons go to a second line when there is no room.
+              Container(
+                constraints: const BoxConstraints(minHeight: 36),
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  runAlignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      '${quiz.language} • ${quiz.level.label}',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (badgeLabel != null)
+                          QuizPill(badgeLabel, color: AppColors.accent),
+                        if (onManage != null)
+                          _CardButton(
+                            icon: const Icon(Icons.tune_rounded, size: 20),
+                            label: 'Gérer',
+                            onPressed: onManage,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -156,24 +149,28 @@ class QuizCard extends StatelessWidget {
   }
 }
 
-class _QuizVisual {
-  const _QuizVisual(this.icon, this.color);
+class _CardButton extends StatelessWidget {
+  const _CardButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
 
-  final IconData icon;
-  final Color color;
+  final Widget icon;
+  final String label;
+  final VoidCallback? onPressed;
 
-  static _QuizVisual forLanguage(String language) {
-    switch (language.toLowerCase()) {
-      case 'dart':
-        return const _QuizVisual(Icons.code_rounded, AppColors.primary);
-      case 'python':
-        return const _QuizVisual(Icons.terminal_rounded, Color(0xFF14B8A6));
-      case 'javascript':
-        return const _QuizVisual(Icons.javascript_rounded, Color(0xFFF59E0B));
-      case 'java':
-        return const _QuizVisual(Icons.coffee_rounded, AppColors.accent);
-      default:
-        return const _QuizVisual(Icons.quiz_rounded, AppColors.primary);
-    }
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+      ),
+      icon: icon,
+      // Large text settings make the label smaller instead of cutting it.
+      label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+    );
   }
 }

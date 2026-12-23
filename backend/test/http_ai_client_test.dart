@@ -40,8 +40,25 @@ void main() {
     expect(captured!.headers['Authorization'], 'Bearer test-key');
     final body = jsonDecode(captured!.body) as Map<String, dynamic>;
     expect(body['model'], 'test-model');
+    expect(body.containsKey('reasoning_effort'), isFalse);
     final messages = body['messages'] as List<dynamic>;
     expect((messages.first as Map<String, dynamic>)['content'], 'Ma question');
+  });
+
+  test('sends the reasoning effort when it is set', () async {
+    Object? sent;
+    final mock = MockClient((request) async {
+      sent = (jsonDecode(request.body) as Map)['reasoning_effort'];
+      return http.Response(_envelope(_content), 200);
+    });
+    final client = HttpAiClient(
+      apiKey: 'test-key',
+      client: mock,
+      reasoningEffort: 'none',
+    );
+
+    await client.complete('prompt');
+    expect(sent, 'none');
   });
 
   test('maps a provider error without exposing the key', () async {

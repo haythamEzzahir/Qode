@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'header_icon_box.dart';
+
 /// Colors read from the "Create Quiz" and "Share" Figma frames.
 class CreateQuizColors {
   static const Color header = Color(0xFFF5EDE2);
@@ -15,7 +17,7 @@ class CreateQuizColors {
 }
 
 /// Applies the Figma look to the Dev 4 screens only.
-/// The shared theme (lib/core/app_theme.dart) stays unchanged.
+/// The other screens use the shared theme (lib/core/app_theme.dart).
 class CreateQuizTheme extends StatelessWidget {
   const CreateQuizTheme({super.key, required this.child});
 
@@ -24,6 +26,10 @@ class CreateQuizTheme extends StatelessWidget {
   static const _buttonPadding = EdgeInsets.symmetric(
     horizontal: 16,
     vertical: 16,
+  );
+  static const _buttonText = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
   );
   static final _buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(6),
@@ -55,6 +61,7 @@ class CreateQuizTheme extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: CreateQuizColors.button,
             foregroundColor: Colors.white,
+            textStyle: _buttonText,
             padding: _buttonPadding,
             shape: _buttonShape,
           ),
@@ -62,6 +69,7 @@ class CreateQuizTheme extends StatelessWidget {
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             foregroundColor: CreateQuizColors.button,
+            textStyle: _buttonText,
             side: const BorderSide(color: CreateQuizColors.button),
             padding: _buttonPadding,
             shape: _buttonShape,
@@ -94,12 +102,8 @@ class HeaderIconButton extends StatelessWidget {
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
-      style: IconButton.styleFrom(
-        backgroundColor: Colors.white,
-        foregroundColor: CreateQuizColors.title,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-      icon: Icon(icon),
+      padding: EdgeInsets.zero,
+      icon: HeaderIconBox(icon: icon),
     );
   }
 }

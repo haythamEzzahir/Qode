@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_routes.dart';
-import '../core/app_theme.dart';
 import '../providers/auth_provider.dart';
 
 /// Figma frame 1 (Logo). Loads the local account state, then opens
@@ -47,66 +46,24 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const _QodeLogo(size: 112),
-            const SizedBox(height: 20),
+            Image.asset(
+              'assets/images/logo.png',
+              width: 183,
+              excludeFromSemantics: true,
+            ),
+            const SizedBox(height: 18),
             Text(
               'Qode',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontSize: 40,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: Colors.black,
+                fontSize: 57,
+                height: 1.2,
+                fontWeight: FontWeight.w600,
                 letterSpacing: 0.5,
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// The app mark: a rounded "Q" ring in the primary and accent colors.
-class _QodeLogo extends StatelessWidget {
-  const _QodeLogo({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.3),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryDark],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      alignment: Alignment.center,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(Icons.circle_outlined, size: size * 0.62, color: Colors.white),
-          Positioned(
-            right: size * 0.2,
-            bottom: size * 0.2,
-            child: Container(
-              width: size * 0.18,
-              height: size * 0.18,
-              decoration: const BoxDecoration(
-                color: AppColors.accent,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -10,6 +10,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/qode_button.dart';
 import '../widgets/question_tile.dart';
 import '../widgets/quiz_sheet_scaffold.dart';
+import '../widgets/tech_logo.dart';
 
 class ManageQuestionsScreen extends StatelessWidget {
   const ManageQuestionsScreen({super.key, required this.quizId});
@@ -78,13 +79,21 @@ class ManageQuestionsScreen extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-            child: Text(
-              quiz.title,
-              style: const TextStyle(
-                color: CreateQuizColors.text,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
+            child: Row(
+              children: [
+                TechLogo(language: quiz.language),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    quiz.title,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: CreateQuizColors.text,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           Padding(

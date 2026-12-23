@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_routes.dart';
-import '../core/app_theme.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/auth_form_layout.dart';
 import '../widgets/qode_button.dart';
 
 /// Figma frame 6 (register). Field-level errors come from
@@ -82,13 +82,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     required AuthField field,
     required TextEditingController controller,
     required String hint,
-    required IconData icon,
     bool password = false,
     TextInputType? keyboardType,
     TextInputAction action = TextInputAction.next,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
         key: ValueKey('register-${field.name}'),
         controller: controller,
@@ -101,7 +100,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         onSubmitted: action == TextInputAction.done ? (_) => _submit() : null,
         decoration: InputDecoration(
           hintText: hint,
-          prefixIcon: Icon(icon),
           errorText: _errors[field],
           errorMaxLines: 2,
           suffixIcon:
@@ -126,76 +124,44 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Retour',
-          icon: const Icon(Icons.chevron_left),
-          onPressed: _submitting ? null : _openLogin,
+    return AuthFormLayout(
+      onBack: _submitting ? null : _openLogin,
+      showBack: true,
+      footerText: 'Déjà un compte ?',
+      footerAction: 'Se connecter',
+      onFooterPressed: _submitting ? null : _openLogin,
+      children: [
+        Text(
+          'Bonjour !\nInscrivez-vous pour commencer',
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          children: [
-            Text(
-              'Bonjour !\nInscrivez-vous pour commencer',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineMedium?.copyWith(height: 1.25),
-            ),
-            const SizedBox(height: 28),
-            _field(
-              field: AuthField.name,
-              controller: _name,
-              hint: 'Nom',
-              icon: Icons.person_outline,
-            ),
-            _field(
-              field: AuthField.email,
-              controller: _email,
-              hint: 'Entrez votre email',
-              icon: Icons.mail_outline,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            _field(
-              field: AuthField.password,
-              controller: _password,
-              hint: 'Mot de passe',
-              icon: Icons.lock_outline,
-              password: true,
-            ),
-            _field(
-              field: AuthField.confirmPassword,
-              controller: _confirm,
-              hint: 'Confirmez le mot de passe',
-              icon: Icons.lock_outline,
-              password: true,
-              action: TextInputAction.done,
-            ),
-            const SizedBox(height: 14),
-            if (_submitting)
-              const Center(child: CircularProgressIndicator())
-            else
-              QodeButton(label: 'S’inscrire', onPressed: _submit),
-            const SizedBox(height: 32),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('Déjà un compte ?'),
-                TextButton(
-                  onPressed: _submitting ? null : _openLogin,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                  ),
-                  child: const Text('Se connecter'),
-                ),
-              ],
-            ),
-          ],
+        const SizedBox(height: 32),
+        _field(field: AuthField.name, controller: _name, hint: 'Nom'),
+        _field(
+          field: AuthField.email,
+          controller: _email,
+          hint: 'Entrez votre email',
+          keyboardType: TextInputType.emailAddress,
         ),
-      ),
+        _field(
+          field: AuthField.password,
+          controller: _password,
+          hint: 'Mot de passe',
+          password: true,
+        ),
+        _field(
+          field: AuthField.confirmPassword,
+          controller: _confirm,
+          hint: 'Confirmez le mot de passe',
+          password: true,
+          action: TextInputAction.done,
+        ),
+        const SizedBox(height: 20),
+        if (_submitting)
+          const Center(child: CircularProgressIndicator())
+        else
+          QodeButton(label: 'S’inscrire', onPressed: _submit),
+      ],
     );
   }
 }
