@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:qode_backend/ai_client.dart';
 import 'package:qode_backend/api_handler.dart';
+import 'package:qode_backend/course_service.dart';
 import 'package:qode_backend/generation_service.dart';
 import 'package:test/test.dart';
 
@@ -26,6 +27,7 @@ void main() {
     ai = FakeAiClient(<String>[aiContent(5), aiContent(5)]);
     final handler = ApiHandler(
       generationService: GenerationService(aiClient: ai),
+      courseService: CourseService(aiClient: ai),
     );
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
@@ -116,6 +118,31 @@ void main() {
     expect(decoded['error'], contains('programmation'));
   });
 
+  test('splits a course into parts', () async {
+    final analysis = <String, dynamic>{
+      'title': 'Réseaux',
+      'subject': 'Réseaux',
+      'parts': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'title': 'Le modèle OSI',
+          'summary': 'Les sept couches.',
+          'startPage': 1,
+          'endPage': 1,
+        },
+      ],
+    };
+    ai.contents[0] = jsonEncode(analysis);
+    final response = await client.post(
+      baseUrl.resolve('/api/course'),
+      body: jsonEncode(<String, dynamic>{
+        'pages': <String>['Les couches du modèle OSI. ' * 10],
+      }),
+    );
+
+    expect(response.statusCode, 200);
+    expect(jsonDecode(response.body), analysis);
+  });
+
   test('returns 405 for a wrong method', () async {
     final response = await client.get(baseUrl.resolve('/api/generate'));
 
@@ -175,6 +202,7 @@ void main() {
     );
     final handler = ApiHandler(
       generationService: GenerationService(aiClient: _FailingAiClient()),
+      courseService: CourseService(aiClient: _FailingAiClient()),
     );
     failingServer.listen((request) async {
       await handler.handle(request);

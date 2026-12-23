@@ -15,6 +15,8 @@ dependencies:
   shared_preferences: ^2.3.2 # local onboarding flag, accounts, session only
   share_plus: ^10.0.2        # phone share menu
   http: ^1.2.2               # only network call: AI backend
+  file_selector: ^1.0.3      # choose the PDF of a course
+  syncfusion_flutter_pdf: ^29.1.33 # read the text of a PDF
 
 dev_dependencies:
   flutter_test:

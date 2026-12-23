@@ -244,13 +244,16 @@ Future<void> showCreateQuizSheet(
   BuildContext context, {
   required VoidCallback onCreateQuiz,
   required VoidCallback onAiQuiz,
+  required VoidCallback onCourseQuiz,
 }) async {
   await showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (sheetContext) {
       return SafeArea(
-        child: Padding(
+        // Scrolls on a small or landscape phone.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -285,6 +288,17 @@ Future<void> showCreateQuizSheet(
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   onAiQuiz();
+                },
+              ),
+              const SizedBox(height: 12),
+              _SheetOption(
+                icon: Icons.upload_file_rounded,
+                iconColor: AppColors.button,
+                title: 'Quiz d’un cours',
+                subtitle: 'Réviser un cours en PDF',
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onCourseQuiz();
                 },
               ),
             ],

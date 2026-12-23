@@ -148,4 +148,28 @@ void main() {
       );
     }
   });
+
+  test('parses course parts without a language and checks their size', () {
+    GenerationRequest parse(Object? parts) => GenerationRequest.fromJson(
+      <String, dynamic>{'level': 'beginner', 'count': 5, 'courseParts': parts},
+    );
+    Map<String, dynamic> part(String text) => <String, dynamic>{
+      'title': ' TCP ',
+      'text': text,
+    };
+
+    expect(parse(<Object>[part('Fiable')]).courseParts.single, (
+      title: 'TCP',
+      text: 'Fiable',
+    ));
+    for (final invalid in <Object>[
+      'TCP',
+      <Object>[],
+      <Object>[part(' ')],
+      <Object>[part('T' * 30001), part('T' * 30000)],
+      <Object>[for (var i = 0; i < 21; i++) part('T')],
+    ]) {
+      expect(() => parse(invalid), throwsA(isA<RequestValidationException>()));
+    }
+  });
 }

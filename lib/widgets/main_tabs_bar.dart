@@ -39,6 +39,7 @@ class MainTabsBar extends StatelessWidget {
             context,
             onCreateQuiz: () => navigator.pushNamed(AppRoutes.create),
             onAiQuiz: () => navigator.pushNamed(AppRoutes.aiQuiz),
+            onCourseQuiz: () => navigator.pushNamed(AppRoutes.courses),
           ),
     );
   }

@@ -205,6 +205,7 @@ void main() {
     testWidgets('offers create and AI options', (tester) async {
       var createCount = 0;
       var aiCount = 0;
+      var courseCount = 0;
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
@@ -217,6 +218,7 @@ void main() {
                         context,
                         onCreateQuiz: () => createCount++,
                         onAiQuiz: () => aiCount++,
+                        onCourseQuiz: () => courseCount++,
                       ),
                   child: const Text('Ouvrir'),
                 );
@@ -245,6 +247,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(createCount, 1);
+
+      await tester.tap(find.text('Ouvrir'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Quiz d’un cours'));
+      await tester.pumpAndSettle();
+
+      expect(courseCount, 1);
     });
   });
 }

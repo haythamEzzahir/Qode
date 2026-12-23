@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qode/models/content_source.dart';
+import 'package:qode/models/course.dart';
 import 'package:qode/models/level.dart';
 import 'package:qode/models/question.dart';
 import 'package:qode/providers/ai_quiz_provider.dart';
 import 'package:qode/services/ai_quiz_service.dart';
 
+import '../support/course_test_data.dart';
 import '../support/dev3_test_data.dart';
 
 final _aiQuestions = buildQuestions(5, source: ContentSource.ai);
@@ -313,6 +315,70 @@ void main() {
 
       await ai.generate();
       expect(service.answers.last, isEmpty);
+    });
+  });
+
+  group('course quiz', () {
+    test('sends the chosen parts and names the quiz', () async {
+      final service = FakeAiQuizService(() async => _aiQuestions)
+        ..title = 'Titre IA';
+      final ai = AiQuizProvider(service: service)..selectLevel(Level.beginner);
+      final course = testCourse();
+
+      for (final (parts, title) in [
+        (course.parts.sublist(1, 2), 'TCP et UDP'),
+        (course.parts.sublist(0, 2), 'Le modèle OSI + 1 partie'),
+        (course.parts, 'Les réseaux'),
+      ]) {
+        ai.selectCourseParts(course, parts);
+        expect(await ai.generate(), isTrue);
+        expect(ai.generatedTitle, title);
+      }
+      expect(service.requests.first.language, 'Réseaux');
+      expect(service.courseParts.first, [
+        (title: 'TCP et UDP', text: 'TCP est fiable\nIPv4 : 32 bits'),
+      ]);
+      expect(service.courseParts.last, hasLength(3));
+
+      ai.selectCourseParts(course, []);
+      expect(ai.canGenerate, isFalse);
+    });
+
+    test('keeps the text under the limit of the server', () async {
+      final service = FakeAiQuizService(() async => _aiQuestions);
+      final ai = AiQuizProvider(service: service)..selectLevel(Level.beginner);
+      final course = Course(
+        id: 'long',
+        title: 'Long',
+        subject: 'Test',
+        parts: const [
+          CoursePart(title: 'A', summary: '', startPage: 1, endPage: 200),
+          CoursePart(title: 'B', summary: '', startPage: 201, endPage: 300),
+        ],
+        pages: List.filled(300, 'x' * 900),
+      );
+      ai.selectCourseParts(course, course.parts);
+      await ai.generate();
+
+      final length = service.courseParts.single.fold(
+        0,
+        (sum, part) => sum + part.text.length,
+      );
+      expect(length, lessThanOrEqualTo(AiQuizService.maxCourseTextLength));
+      expect(length, greaterThan(50000));
+    });
+
+    test('a prompt quiz afterwards does not use the course', () async {
+      final service = FakeAiQuizService(() async => _aiQuestions);
+      final ai = AiQuizProvider(service: service)
+        ..selectCourseParts(testCourse(), testCourse().parts);
+      ai
+        ..reset()
+        ..setPrompt('Git')
+        ..selectLevel(Level.beginner);
+      await ai.generate();
+      expect(service.courseParts.single, isEmpty);
+      expect(ai.generatedTitle, isNull);
     });
   });
 }
