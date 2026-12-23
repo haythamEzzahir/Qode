@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/app_theme.dart';
 
@@ -26,49 +27,50 @@ class OptionTile extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? const Color(0xFFEDEFFD) : const Color(0xFFF9F9F9),
+        color: selected ? AppColors.softBlue : AppColors.surface,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(
-            color: selected ? AppColors.primary : const Color(0xFFDADADA),
-            width: selected ? 1.6 : 1.2,
+            color: selected ? AppColors.primary : AppShadows.hairline,
+            width: selected ? 1.6 : 1,
           ),
         ),
         child: InkWell(
-          onTap: onTap,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
             child: Row(
               children: [
                 if (letter != null) ...[
                   Text(
                     '$letter)',
-                    style: const TextStyle(
-                      color: Color(0xFF3D3D3D),
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color:
+                          selected ? AppColors.primary : AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                 ],
                 Expanded(
                   child: Text(
                     text,
-                    style: const TextStyle(
-                      color: Color(0xFF3D3D3D),
-                      fontSize: 16,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Icon(
                   selected
                       ? Icons.radio_button_checked
                       : Icons.radio_button_unchecked,
-                  size: 20,
-                  color: selected ? AppColors.primary : AppColors.hint,
+                  size: 21,
+                  color: selected ? AppColors.primary : AppColors.track,
                 ),
               ],
             ),

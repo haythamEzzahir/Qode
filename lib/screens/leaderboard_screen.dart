@@ -38,12 +38,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
                 child: Text(
                   'Classement',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineMedium?.copyWith(color: AppColors.navy),
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               Padding(
@@ -79,7 +80,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   }
 }
 
-/// Blue pill switch between the two periods.
+/// iOS-style segmented control: muted track and elevated white selection.
 class _PeriodTabs extends StatelessWidget {
   const _PeriodTabs({required this.onChanged});
 
@@ -88,28 +89,29 @@ class _PeriodTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.primary, width: 1.5),
-        borderRadius: BorderRadius.circular(24),
+        color: AppColors.pill,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: TabBar(
-        labelColor: Colors.white,
-        unselectedLabelColor: AppColors.primary,
-        labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        labelColor: AppColors.textPrimary,
+        unselectedLabelColor: AppColors.textSecondary,
+        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         unselectedLabelStyle: const TextStyle(
-          fontSize: 16,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(9),
+          boxShadow: AppShadows.card,
         ),
-        splashBorderRadius: BorderRadius.circular(20),
+        splashBorderRadius: BorderRadius.circular(9),
         tabs: [
-          for (final period in _periods) Tab(height: 40, text: period.label),
+          for (final period in _periods) Tab(height: 38, text: period.label),
         ],
         onTap: (index) => onChanged(_periods[index]),
       ),
@@ -127,7 +129,7 @@ class _PodiumSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -149,13 +151,14 @@ class _RankingSheet extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(
         20,
-        24,
+        20,
         20,
         QodeBottomBar.bottomSpace(context),
       ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(top: BorderSide(color: AppShadows.hairline)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,7 +170,7 @@ class _RankingSheet extends StatelessWidget {
           const SizedBox(height: 14),
           for (final (index, entry) in entries.indexed) ...[
             LeaderboardRow(rank: index + 1, entry: entry),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
           ],
         ],
       ),

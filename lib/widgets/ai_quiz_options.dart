@@ -21,6 +21,7 @@ class AiQuizOptions extends StatelessWidget {
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
             for (final level in Level.values)
               LevelChip(

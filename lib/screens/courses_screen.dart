@@ -99,7 +99,9 @@ class _ImportProgress extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppShadows.hairline),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         children: [

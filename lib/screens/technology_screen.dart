@@ -51,8 +51,9 @@ class TechnologyScreen extends StatelessWidget {
                     children: [
                       Text(
                         technology,
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(color: AppColors.navy, fontSize: 32),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.headlineMedium?.copyWith(fontSize: 32),
                       ),
                       Text(
                         'Choisissez votre niveau',

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// White card with a second sheet that sticks out below it, as in the Figma
-/// question and share frames.
+import '../core/app_theme.dart';
+
+/// Elevated white sheet with a soft secondary layer underneath.
 class StackedSheet extends StatelessWidget {
   const StackedSheet({
     super.key,
@@ -17,14 +18,14 @@ class StackedSheet extends StatelessWidget {
     return Stack(
       children: [
         Positioned(
-          left: 20,
-          right: 20,
+          left: 16,
+          right: 16,
           bottom: 0,
-          height: 40,
+          height: 36,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.surface.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
           ),
         ),
@@ -33,8 +34,10 @@ class StackedSheet extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 11),
           padding: padding,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppShadows.hairline),
+            boxShadow: AppShadows.card,
           ),
           child: child,
         ),

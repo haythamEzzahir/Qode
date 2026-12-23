@@ -6,7 +6,7 @@ import '../models/quiz.dart';
 import 'quiz_pill.dart';
 import 'quiz_visual.dart';
 
-/// One quiz of a list, as in the Figma "Your Quizzes" frame.
+/// One quiz of a list, styled as an inset iOS grouped card.
 class QuizCard extends StatelessWidget {
   const QuizCard({
     super.key,
@@ -30,7 +30,7 @@ class QuizCard extends StatelessWidget {
   /// Opens the question management. Without it, the button is hidden.
   final VoidCallback? onManage;
 
-  /// White on the cream background, grey on a white sheet.
+  /// White on the grouped background, slightly tinted on a white sheet.
   final Color color;
 
   @override
@@ -38,7 +38,7 @@ class QuizCard extends StatelessWidget {
     final badgeLabel = badge;
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -47,16 +47,16 @@ class QuizCard extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(7, 7, 4, 7),
+                padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFEDEDFB), width: 2),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppShadows.hairline),
                 ),
                 child: Row(
                   children: [
                     QuizVisual(language: quiz.language),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 13),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,11 +65,8 @@ class QuizCard extends StatelessWidget {
                             quiz.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF3D3D3D),
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -87,9 +84,9 @@ class QuizCard extends StatelessWidget {
                           maxWidth: MediaQuery.sizeOf(context).width * 0.34,
                         ),
                         child: _CardButton(
-                          icon: const ImageIcon(
-                            AssetImage('assets/images/nav_leaderboard.png'),
-                            size: 22,
+                          icon: const Icon(
+                            Icons.emoji_events_outlined,
+                            size: 19,
                           ),
                           label: 'Résultat',
                           onPressed: onResult,
@@ -100,7 +97,7 @@ class QuizCard extends StatelessWidget {
                         padding: EdgeInsets.only(right: 8),
                         child: Icon(
                           Icons.chevron_right_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.hint,
                         ),
                       ),
                   ],
@@ -119,20 +116,16 @@ class QuizCard extends StatelessWidget {
                   children: [
                     Text(
                       '${quiz.language} • ${quiz.level.label}',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                     Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (badgeLabel != null)
-                          QuizPill(badgeLabel, color: AppColors.accent),
+                          QuizPill(badgeLabel, color: AppColors.primary),
                         if (onManage != null)
                           _CardButton(
-                            icon: const Icon(Icons.tune_rounded, size: 20),
+                            icon: const Icon(Icons.tune_rounded, size: 19),
                             label: 'Gérer',
                             onPressed: onManage,
                           ),
@@ -166,7 +159,7 @@ class _CardButton extends StatelessWidget {
       onPressed: onPressed,
       style: TextButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
       icon: icon,
       // Large text settings make the label smaller instead of cutting it.

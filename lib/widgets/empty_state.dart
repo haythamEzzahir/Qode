@@ -26,8 +26,18 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.textSecondary),
-            const SizedBox(height: 12),
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppShadows.hairline),
+                boxShadow: AppShadows.card,
+              ),
+              child: Icon(icon, size: 38, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -36,7 +46,7 @@ class EmptyState extends StatelessWidget {
               ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             if (label != null && onAction != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               QodeButton(label: label, onPressed: onAction, outlined: true),
             ],
           ],

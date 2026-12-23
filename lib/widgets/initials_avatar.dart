@@ -32,21 +32,26 @@ class InitialsAvatar extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: background,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppShadows.hairline),
+        ),
         child:
             initials.isEmpty
                 ? Icon(
                   Icons.person_rounded,
                   size: size * 0.55,
-                  color: AppColors.navy,
+                  color: AppColors.textPrimary,
                 )
                 : Text(
                   initials,
                   textScaler: TextScaler.noScaling,
                   style: TextStyle(
-                    color: AppColors.navy,
-                    fontSize: size * 0.36,
+                    color: AppColors.textPrimary,
+                    fontSize: size * 0.35,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
                   ),
                 ),
       ),

@@ -23,15 +23,15 @@ class ScoreSummary extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          width: 160,
-          height: 160,
+          width: 168,
+          height: 168,
           child: Stack(
             alignment: Alignment.center,
             children: [
               SizedBox.expand(
                 child: CircularProgressIndicator(
                   value: ratio,
-                  strokeWidth: 12,
+                  strokeWidth: 13,
                   strokeCap: StrokeCap.round,
                   color: _ringColor,
                   backgroundColor: AppColors.pill,
@@ -39,7 +39,7 @@ class ScoreSummary extends StatelessWidget {
               ),
               Text(
                 '${percent.round()} %',
-                style: textTheme.headlineMedium?.copyWith(fontSize: 34),
+                style: textTheme.headlineMedium?.copyWith(fontSize: 36),
               ),
             ],
           ),
@@ -67,6 +67,6 @@ class ScoreSummary extends StatelessWidget {
     if (percent >= 50) {
       return AppColors.primary;
     }
-    return AppColors.accent;
+    return AppColors.primary;
   }
 }

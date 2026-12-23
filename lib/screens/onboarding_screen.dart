@@ -86,8 +86,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
     _controller.nextPage(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
+      duration: AppMotion.duration(context, AppMotion.standard),
+      curve: AppMotion.easeOut,
     );
   }
 
@@ -125,7 +125,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     onPressed: _finishing ? null : _finish,
                     style: TextButton.styleFrom(
                       backgroundColor: AppColors.surface,
-                      foregroundColor: const Color(0xFF454545),
+                      foregroundColor: AppColors.textPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       minimumSize: const Size(64, 38),
                       shape: const StadiumBorder(),
@@ -165,9 +165,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Text(
                     page.title,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: const Color(0xFF090A0A),
-                    ),
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 12),
                   // Same height on every page, so the panel does not move.
@@ -180,7 +178,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       page.body,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Color(0xFF6C7072),
+                        color: AppColors.textSecondary,
                         fontSize: 18,
                         height: 1.25,
                       ),
@@ -220,20 +218,46 @@ class _PageDots extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < count; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            margin: const EdgeInsets.only(right: 6),
-            width: i == current ? 33 : 9,
-            height: 9,
-            decoration: BoxDecoration(
-              color:
-                  i <= current
-                      ? AppColors.primaryDark
-                      : const Color(0xFFD9D9D9),
-              borderRadius: BorderRadius.circular(50),
-            ),
-          ),
+          _PageDot(active: i <= current, isCurrent: i == current),
       ],
+    );
+  }
+}
+
+/// Stretches the active dot with a transform, leaving layout untouched.
+class _PageDot extends StatelessWidget {
+  const _PageDot({required this.active, required this.isCurrent});
+
+  final bool active;
+  final bool isCurrent;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = AppMotion.duration(context, AppMotion.standard);
+    return SizedBox(
+      width: 39,
+      height: 9,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: isCurrent ? 3.6 : 1),
+        duration: duration,
+        curve: AppMotion.easeOut,
+        builder:
+            (_, stretch, dot) => Transform(
+              alignment: Alignment.centerLeft,
+              transform: Matrix4.diagonal3Values(stretch, 1, 1),
+              child: dot,
+            ),
+        child: AnimatedContainer(
+          duration: duration,
+          curve: AppMotion.easeOut,
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: active ? AppColors.primary : AppColors.track,
+            borderRadius: BorderRadius.circular(50),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -261,13 +285,14 @@ class _NextButton extends StatelessWidget {
             dimension: 90,
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: progress),
-              duration: const Duration(milliseconds: 300),
+              duration: AppMotion.duration(context, AppMotion.standard),
+              curve: AppMotion.easeOut,
               builder:
                   (_, value, _) => CircularProgressIndicator(
                     value: value,
                     strokeWidth: 7,
                     strokeCap: StrokeCap.round,
-                    color: AppColors.primaryDark,
+                    color: AppColors.primary,
                     backgroundColor: Colors.transparent,
                   ),
             ),

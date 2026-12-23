@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_routes.dart';
-import '../core/app_theme.dart';
 import '../core/start_quiz.dart';
 import '../models/content_source.dart';
 import '../providers/history_provider.dart';
@@ -34,9 +33,7 @@ class YourQuizzesScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
               child: Text(
                 'Vos quiz',
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineMedium?.copyWith(color: AppColors.navy),
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
             Expanded(

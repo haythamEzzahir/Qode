@@ -54,12 +54,11 @@ class _SplashScreenState extends State<SplashScreen> {
             const SizedBox(height: 18),
             Text(
               'Qode',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Colors.black,
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
                 fontSize: 57,
-                height: 1.2,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
+                height: 1.12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -1.5,
               ),
             ),
           ],

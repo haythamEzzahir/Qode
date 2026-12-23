@@ -198,7 +198,7 @@ class _ClarificationViewState extends State<_ClarificationView> {
         const SizedBox(height: 8),
         Text(
           widget.clarification.question,
-          style: textTheme.titleLarge?.copyWith(color: AppColors.navy),
+          style: textTheme.titleLarge,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),

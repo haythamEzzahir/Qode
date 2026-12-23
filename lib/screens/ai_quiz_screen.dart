@@ -104,10 +104,7 @@ class _AiQuizScreenState extends State<AiQuizScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Que voulez-vous réviser ?',
-              style: textTheme.headlineSmall?.copyWith(color: AppColors.navy),
-            ),
+            Text('Que voulez-vous réviser ?', style: textTheme.headlineSmall),
             const SizedBox(height: 12),
             TextField(
               controller: _prompt,

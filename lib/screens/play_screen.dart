@@ -146,9 +146,9 @@ class _Header extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: AppColors.navy,
-                  fontSize: 28,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -198,7 +198,7 @@ class _QuestionView extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   if (question.language.isNotEmpty)
-                    QuizPill(question.language, color: AppColors.accent),
+                    QuizPill(question.language, color: AppColors.primary),
                   QuizPill(question.level.label),
                 ],
               ),
@@ -206,10 +206,9 @@ class _QuestionView extends StatelessWidget {
               Text(
                 question.statement,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: Color(0xFF3D3D3D),
-                  fontSize: 24,
-                  height: 1.3,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 23,
+                  height: 1.25,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               if (notice.isNotEmpty) ...[
@@ -254,7 +253,7 @@ class _NavigationButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.background,
+      color: AppColors.surface.withValues(alpha: 0.92),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),

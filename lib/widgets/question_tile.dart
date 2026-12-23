@@ -25,7 +25,7 @@ class QuestionTile extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 6, 12),
         child: Row(
           children: [
             Expanded(

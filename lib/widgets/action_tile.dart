@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
 
-/// Wide row with an icon, a title and an arrow: AI quiz, settings...
+/// Wide inset row with a tinted icon badge, a title and an arrow.
 class ActionTile extends StatelessWidget {
   const ActionTile({
     super.key,
@@ -10,8 +10,9 @@ class ActionTile extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.subtitle,
-    this.color = AppColors.surfaceMuted,
-    this.foreground = AppColors.navy,
+    this.color = AppColors.surface,
+    this.foreground = AppColors.primary,
+    this.titleColor = AppColors.textPrimary,
   });
 
   final IconData icon;
@@ -20,20 +21,29 @@ class ActionTile extends StatelessWidget {
   final VoidCallback onTap;
   final Color color;
   final Color foreground;
+  final Color titleColor;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Icon(icon, color: foreground),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: foreground.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(icon, color: foreground, size: 22),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -41,23 +51,18 @@ class ActionTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
-                        color: foreground,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: titleColor),
                     ),
                     if (subtitle case final text?) ...[
                       const SizedBox(height: 2),
-                      Text(
-                        text,
-                        style: TextStyle(color: foreground, fontSize: 14),
-                      ),
+                      Text(text, style: Theme.of(context).textTheme.bodySmall),
                     ],
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: foreground),
+              Icon(Icons.chevron_right_rounded, color: AppColors.hint),
             ],
           ),
         ),

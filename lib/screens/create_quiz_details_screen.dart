@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../core/app_routes.dart';
 import '../models/level.dart';
 import '../providers/quiz_catalog_provider.dart';
-import '../widgets/create_quiz_theme.dart';
 import '../widgets/qode_button.dart';
 import '../widgets/quiz_code_bar.dart';
 import '../widgets/quiz_form_fields.dart';
@@ -63,7 +62,7 @@ class _CreateQuizDetailsScreenState extends State<CreateQuizDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const QuizCodeBar(code: 'Code automatique'),
-            const Divider(height: 1, color: CreateQuizColors.track),
+            const Divider(height: 1),
             const SizedBox(height: 24),
             LabeledTextField(
               label: 'Nom du quiz',

@@ -86,10 +86,10 @@ class QodeApp extends StatelessWidget {
         theme: AppTheme.light(),
         initialRoute: initialRoute,
         onGenerateRoute: _onGenerateRoute,
-        // Screens without an AppBar also get dark status bar icons.
+        // Screens without an AppBar also get the iOS-style system chrome.
         builder:
             (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-              value: SystemUiOverlayStyle.dark,
+              value: AppTheme.overlayStyle,
               child: child!,
             ),
       ),

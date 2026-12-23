@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// White square icon of the Figma headers (back, close).
+import '../core/app_theme.dart';
+
+/// Circular translucent icon button of the iOS-style headers.
 class HeaderIconBox extends StatelessWidget {
   const HeaderIconBox({super.key, required this.icon});
 
@@ -9,14 +11,15 @@ class HeaderIconBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 40,
-      height: 40,
+      width: 38,
+      height: 38,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE8ECF4)),
+        color: AppColors.surface.withValues(alpha: 0.9),
+        shape: BoxShape.circle,
+        border: Border.all(color: AppShadows.hairline),
+        boxShadow: AppShadows.card,
       ),
-      child: Icon(icon, size: 24, color: const Color(0xFF1E232C)),
+      child: Icon(icon, size: 22, color: AppColors.textPrimary),
     );
   }
 }

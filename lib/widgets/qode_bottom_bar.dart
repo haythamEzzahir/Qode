@@ -1,10 +1,12 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/app_theme.dart';
 
-/// White bar with a notch for the round "+" button, as in Figma.
+/// Floating translucent iOS-style tab bar with a raised create button.
 ///
 /// The button sticks out above the bar: use `extendBody: true` in the
 /// [Scaffold] and end the page with [bottomSpace], so it scrolls behind.
@@ -30,7 +32,6 @@ class QodeBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The home indicator of recent phones already leaves free space.
     final inset = math.max(0.0, MediaQuery.viewPaddingOf(context).bottom - 12);
 
     return SizedBox(
@@ -40,79 +41,116 @@ class QodeBottomBar extends StatelessWidget {
         children: [
           Positioned.fill(
             top: _buttonOverlap,
-            child: CustomPaint(
-              painter: const _NotchedBarPainter(),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(8, 8, 8, inset),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(12, 0, 12, inset),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(30),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.84),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: AppShadows.hairline),
+                      boxShadow: AppShadows.floating,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
                       child: Row(
                         children: [
                           Expanded(
-                            child: _BottomBarItem(
-                              icon: const _NavImage('nav_home'),
-                              selectedIcon: const _NavImage('nav_home_filled'),
-                              label: 'Accueil',
-                              selected: currentIndex == 0,
-                              onTap: () => onTabSelected(0),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _BottomBarItem(
+                                    icon: Icons.house_outlined,
+                                    selectedIcon: Icons.house_rounded,
+                                    label: 'Accueil',
+                                    selected: currentIndex == 0,
+                                    onTap: () => onTabSelected(0),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _BottomBarItem(
+                                    icon: Icons.library_books_outlined,
+                                    selectedIcon: Icons.library_books_rounded,
+                                    label: 'Quiz',
+                                    selected: currentIndex == 1,
+                                    onTap: () => onTabSelected(1),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+                          const SizedBox(width: _buttonSize + 10),
                           Expanded(
-                            child: _BottomBarItem(
-                              icon: const _NavImage('nav_quiz'),
-                              selectedIcon: const _NavImage('nav_quiz_filled'),
-                              label: 'Quiz',
-                              selected: currentIndex == 1,
-                              onTap: () => onTabSelected(1),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _BottomBarItem(
+                                    icon: Icons.emoji_events_outlined,
+                                    selectedIcon: Icons.emoji_events_rounded,
+                                    label: 'Classement',
+                                    selected: currentIndex == 2,
+                                    onTap: () => onTabSelected(2),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _BottomBarItem(
+                                    icon: Icons.person_outline_rounded,
+                                    selectedIcon: Icons.person_rounded,
+                                    label: 'Profil',
+                                    selected: currentIndex == 3,
+                                    onTap: () => onTabSelected(3),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: _buttonSize + 8),
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _BottomBarItem(
-                              icon: const _NavImage('nav_leaderboard'),
-                              selectedIcon: const _NavImage('nav_leaderboard'),
-                              label: 'Classement',
-                              selected: currentIndex == 2,
-                              onTap: () => onTabSelected(2),
-                            ),
-                          ),
-                          Expanded(
-                            child: _BottomBarItem(
-                              icon: const Icon(Icons.person_outline_rounded),
-                              selectedIcon: const Icon(Icons.person_rounded),
-                              label: 'Profil',
-                              selected: currentIndex == 3,
-                              onTap: () => onTabSelected(3),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
           Tooltip(
             message: 'Créer un quiz',
-            child: Material(
-              color: AppColors.primaryDark,
-              shape: const CircleBorder(),
-              elevation: 6,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onCreatePressed,
-                child: const SizedBox.square(
-                  dimension: _buttonSize,
-                  child: Icon(Icons.add, color: Colors.white, size: 26),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: [AppColors.primary, AppColors.primaryDark],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.34),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    onCreatePressed();
+                  },
+                  customBorder: const CircleBorder(),
+                  child: const SizedBox.square(
+                    dimension: _buttonSize,
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -123,50 +161,7 @@ class QodeBottomBar extends StatelessWidget {
   }
 }
 
-/// Shape exported from Figma ("Subtract"), stretched to the screen width.
-class _NotchedBarPainter extends CustomPainter {
-  const _NotchedBarPainter();
-
-  static Path _shape(Size size) {
-    final center = size.width / 2;
-    const radius = Radius.circular(20);
-    return Path()
-      ..moveTo(0, size.height)
-      ..lineTo(0, 20)
-      ..arcToPoint(const Offset(20, 0), radius: radius)
-      ..lineTo(center - 52, 0)
-      ..cubicTo(center - 41, 0, center - 32.4, 9.8, center - 25.9, 18.7)
-      ..cubicTo(center - 20.1, 26.8, center - 10.7, 32, center, 32)
-      ..cubicTo(center + 10.7, 32, center + 20.1, 26.8, center + 25.9, 18.7)
-      ..cubicTo(center + 32.4, 9.8, center + 41, 0, center + 52, 0)
-      ..lineTo(size.width - 20, 0)
-      ..arcToPoint(Offset(size.width, 20), radius: radius)
-      ..lineTo(size.width, size.height)
-      ..close();
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final shape = _shape(size);
-    canvas
-      ..drawPath(
-        shape.shift(const Offset(0, -8)),
-        Paint()
-          ..color = const Color(0x1A062B2D)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
-      )
-      ..drawPath(shape, Paint()..color = AppColors.surface);
-  }
-
-  /// Touches above the shape go to the page behind.
-  @override
-  bool hitTest(Offset position) => position.dy >= 0;
-
-  @override
-  bool shouldRepaint(_NotchedBarPainter oldDelegate) => false;
-}
-
-class _BottomBarItem extends StatelessWidget {
+class _BottomBarItem extends StatefulWidget {
   const _BottomBarItem({
     required this.icon,
     required this.selectedIcon,
@@ -175,69 +170,75 @@ class _BottomBarItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final Widget icon;
-  final Widget selectedIcon;
+  final IconData icon;
+  final IconData selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
+  State<_BottomBarItem> createState() => _BottomBarItemState();
+}
+
+class _BottomBarItemState extends State<_BottomBarItem> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final color = widget.selected ? AppColors.primary : AppColors.textSecondary;
     return Semantics(
-      selected: selected,
+      selected: widget.selected,
       child: InkResponse(
-        onTap: onTap,
-        radius: 48,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 60,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? AppColors.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: IconTheme(
-                data: IconThemeData(
-                  color: selected ? Colors.white : AppColors.textSecondary,
-                  size: 24,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          widget.onTap();
+        },
+        radius: 44,
+        onHighlightChanged: (pressed) => setState(() => _pressed = pressed),
+        child: AnimatedScale(
+          scale: _pressed ? 0.94 : 1,
+          duration: AppMotion.duration(context, AppMotion.press),
+          curve: AppMotion.easeOut,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: AppMotion.duration(context, AppMotion.fast),
+                curve: AppMotion.easeOut,
+                width: 56,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color:
+                      widget.selected
+                          ? AppColors.primary.withValues(alpha: 0.12)
+                          : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: selected ? selectedIcon : icon,
+                child: Icon(
+                  widget.selected ? widget.selectedIcon : widget.icon,
+                  color: color,
+                  size: 23,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color:
-                    selected
-                        ? const Color(0xFF3D3D3D)
-                        : AppColors.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.2,
+              const SizedBox(height: 3),
+              Text(
+                widget.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: color,
+                  fontSize: 10.5,
+                  fontWeight:
+                      widget.selected ? FontWeight.w600 : FontWeight.w500,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
-}
-
-class _NavImage extends StatelessWidget {
-  const _NavImage(this.name);
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) =>
-      ImageIcon(AssetImage('assets/images/$name.png'));
 }
 
 Future<void> showCreateQuizSheet(
@@ -250,18 +251,21 @@ Future<void> showCreateQuizSheet(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    backgroundColor: AppColors.background,
     builder: (sheetContext) {
       return SafeArea(
         // Scrolls on a small or landscape phone.
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 'Créer un quiz',
-                style: Theme.of(sheetContext).textTheme.headlineSmall,
+                style: Theme.of(
+                  sheetContext,
+                ).textTheme.titleLarge?.copyWith(fontSize: 22),
               ),
               const SizedBox(height: 4),
               Text(
@@ -270,7 +274,7 @@ Future<void> showCreateQuizSheet(
               ),
               const SizedBox(height: 18),
               _SheetOption(
-                icon: Icons.edit_rounded,
+                icon: Icons.edit_outlined,
                 iconColor: AppColors.primary,
                 title: 'Créer un quiz',
                 subtitle: 'Ajouter vos propres questions',
@@ -279,10 +283,10 @@ Future<void> showCreateQuizSheet(
                   onCreateQuiz();
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               _SheetOption(
-                icon: Icons.auto_awesome_rounded,
-                iconColor: AppColors.accent,
+                icon: Icons.auto_awesome_outlined,
+                iconColor: AppColors.primary,
                 title: 'Quiz IA',
                 subtitle: 'Générer un quiz avec l’IA',
                 onTap: () {
@@ -290,10 +294,10 @@ Future<void> showCreateQuizSheet(
                   onAiQuiz();
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               _SheetOption(
-                icon: Icons.upload_file_rounded,
-                iconColor: AppColors.button,
+                icon: Icons.document_scanner_outlined,
+                iconColor: AppColors.success,
                 title: 'Quiz d’un cours',
                 subtitle: 'Réviser un cours en PDF',
                 onTap: () {
@@ -327,23 +331,24 @@ class _SheetOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceMuted,
-      borderRadius: BorderRadius.circular(16),
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: iconColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(icon, color: iconColor),
+                child: Icon(icon, color: iconColor, size: 23),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -360,9 +365,9 @@ class _SheetOption extends StatelessWidget {
                 ),
               ),
               const Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 16,
-                color: AppColors.textSecondary,
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.hint,
               ),
             ],
           ),

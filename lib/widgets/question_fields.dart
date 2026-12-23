@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import '../models/level.dart';
 import '../models/question_draft.dart';
-import 'create_quiz_theme.dart';
 import 'quiz_form_fields.dart';
 
 /// Holds what the user is typing. The screen owns it and must dispose it.
@@ -143,13 +142,14 @@ class _OptionField extends StatelessWidget {
       controller: controller,
       decoration: InputDecoration(
         hintText: 'Option $number',
+        fillColor: selected ? AppColors.softBlue : null,
         suffixIcon: IconButton(
           onPressed: onSelected,
           isSelected: selected,
           tooltip: 'Bonne réponse : option $number',
           icon: const Icon(
             Icons.radio_button_unchecked,
-            color: CreateQuizColors.track,
+            color: AppColors.track,
           ),
           selectedIcon: const Icon(
             Icons.check_circle,

@@ -62,8 +62,8 @@ class _TechnologyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceMuted,
-      borderRadius: BorderRadius.circular(20),
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -72,16 +72,15 @@ class _TechnologyCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              QuizVisual(language: technology, size: 60),
+              QuizVisual(language: technology, size: 58),
               const SizedBox(height: 12),
               // A long name gets smaller instead of being cut.
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   technology,
-                  style: const TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 20,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: 19,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

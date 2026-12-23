@@ -55,7 +55,7 @@ class ResultScreen extends StatelessWidget {
                 if (subtitle.isNotEmpty) ...[
                   TechLogo(language: attempt.language, size: 64),
                   const SizedBox(height: 8),
-                  QuizPill(subtitle, color: AppColors.accent),
+                  QuizPill(subtitle, color: AppColors.primary),
                 ],
                 const SizedBox(height: 24),
                 ScoreSummary(
@@ -77,11 +77,12 @@ class ResultScreen extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: AppColors.softBlue,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppShadows.hairline),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline, color: AppColors.textPrimary),
+                const Icon(Icons.info_outline, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

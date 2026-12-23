@@ -7,7 +7,7 @@ class QuizPill extends StatelessWidget {
   const QuizPill(
     this.text, {
     super.key,
-    this.color = const Color(0xFF3D3D3D),
+    this.color = AppColors.textPrimary,
     this.background = AppColors.pill,
   });
 
@@ -18,10 +18,10 @@ class QuizPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(50),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         text,
@@ -29,8 +29,9 @@ class QuizPill extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: color,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
         ),
       ),
     );

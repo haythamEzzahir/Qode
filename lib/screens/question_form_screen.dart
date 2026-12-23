@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_routes.dart';
+import '../core/app_theme.dart';
 import '../models/content_source.dart';
 import '../models/question.dart';
 import '../models/question_draft.dart';
 import '../providers/quiz_catalog_provider.dart';
-import '../widgets/create_quiz_theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/qode_button.dart';
 import '../widgets/question_fields.dart';
@@ -106,7 +106,7 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
               Text(
                 notice,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: CreateQuizColors.button,
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),

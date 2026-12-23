@@ -36,9 +36,10 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Text(
               'Profil',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineMedium?.copyWith(color: AppColors.navy),
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                fontSize: 32,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 16),
             if (user == null)
@@ -56,9 +57,10 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 24),
               Text(
                 'Paramètres',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(color: AppColors.navy),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 12),
               ActionTile(
@@ -84,6 +86,7 @@ class ProfileScreen extends StatelessWidget {
                 title: 'Se déconnecter',
                 color: AppColors.surface,
                 foreground: AppColors.error,
+                titleColor: AppColors.error,
                 onTap: () => _logout(context),
               ),
             ],
@@ -121,15 +124,13 @@ class _UserCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppShadows.hairline),
+        boxShadow: AppShadows.card,
       ),
       child: Row(
         children: [
-          InitialsAvatar(
-            name: name,
-            size: 72,
-            background: const Color(0xFFF2B1AF),
-          ),
+          InitialsAvatar(name: name, size: 72, background: AppColors.softPink),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -181,7 +182,8 @@ class _Results extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: AppShadows.hairline),
               ),
               child: Column(
                 children: [

@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_routes.dart';
+import '../core/app_theme.dart';
 import '../models/level.dart';
 import '../models/question_draft.dart';
 import '../providers/quiz_catalog_provider.dart';
 import '../widgets/copy_text.dart';
-import '../widgets/create_quiz_theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/qode_button.dart';
 import '../widgets/question_fields.dart';
@@ -171,7 +171,6 @@ class _CreateQuizQuestionScreenState extends State<CreateQuizQuestionScreen> {
             Text(
               'Question ${_index + 1}',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: CreateQuizColors.text,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
@@ -241,10 +240,7 @@ class _StepBar extends StatelessWidget {
               height: 3,
               margin: const EdgeInsets.symmetric(horizontal: 1),
               decoration: BoxDecoration(
-                color:
-                    step <= current
-                        ? CreateQuizColors.link
-                        : CreateQuizColors.track,
+                color: step <= current ? AppColors.primary : AppColors.track,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

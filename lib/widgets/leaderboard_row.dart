@@ -9,9 +9,9 @@ class LeaderboardRow extends StatelessWidget {
   const LeaderboardRow({super.key, required this.rank, required this.entry});
 
   static const _avatarColors = [
-    Color(0xFFD9C4FA),
+    Color(0xFFE8DEFB),
     AppColors.softPink,
-    Color(0xFFBFEFE6),
+    Color(0xFFD8F3EB),
     AppColors.softBlue,
   ];
 
@@ -26,25 +26,31 @@ class LeaderboardRow extends StatelessWidget {
             : '${entry.quizzesPlayed} quiz joué';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppShadows.hairline),
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 17,
-            backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.textPrimary,
-            child: Text('$rank', style: const TextStyle(fontSize: 14)),
+          SizedBox(
+            width: 28,
+            child: Text(
+              '$rank',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: rank <= 3 ? AppColors.primary : AppColors.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           InitialsAvatar(
             name: entry.name,
             background: _avatarColors[rank % _avatarColors.length],
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,13 +59,11 @@ class LeaderboardRow extends StatelessWidget {
                   entry.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(quizLabel, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
@@ -67,10 +71,11 @@ class LeaderboardRow extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             '${entry.points} pts',
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: AppColors.primary,
               fontSize: 14,
               fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

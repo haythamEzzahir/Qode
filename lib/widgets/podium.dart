@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_theme.dart';
 import '../models/leaderboard_entry.dart';
 import 'initials_avatar.dart';
 
-/// Three colored columns with the best players, the first one in the middle.
+/// Three soft medal columns with the best players, the first one in the middle.
 class Podium extends StatelessWidget {
   const Podium({super.key, required this.topThree});
 
@@ -31,7 +32,7 @@ class Podium extends StatelessWidget {
 class _PodiumPlace extends StatelessWidget {
   const _PodiumPlace({required this.entry, required this.place});
 
-  static const double _avatarSize = 56;
+  static const double _avatarSize = 54;
 
   final LeaderboardEntry entry;
   final int place;
@@ -41,24 +42,24 @@ class _PodiumPlace extends StatelessWidget {
     final (label, column, crown, avatar, height) = switch (place) {
       1 => (
         '1er',
-        const Color(0xFFD8404B),
-        const Color(0xFFF0B429),
-        const Color(0xFFBFEFE6),
-        200.0,
+        const Color(0xFFE8B94B),
+        const Color(0xFFD89A2B),
+        const Color(0xFFFFE7B3),
+        196.0,
       ),
       2 => (
         '2e',
-        const Color(0xFF2F6FDB),
-        const Color(0xFFB8BCC8),
-        const Color(0xFFFFCCD5),
-        165.0,
+        const Color(0xFFA8B3C5),
+        const Color(0xFF8C99AE),
+        const Color(0xFFE6EAF2),
+        164.0,
       ),
       _ => (
         '3e',
-        const Color(0xFF7F35CC),
-        const Color(0xFFE09B72),
-        const Color(0xFFC5CEFB),
-        125.0,
+        const Color(0xFFD69A76),
+        const Color(0xFFBD7B55),
+        const Color(0xFFFBE2D2),
+        128.0,
       ),
     };
 
@@ -68,7 +69,7 @@ class _PodiumPlace extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.workspace_premium_rounded, color: crown, size: 34),
+          Icon(Icons.workspace_premium_rounded, color: crown, size: 32),
           Stack(
             alignment: Alignment.topCenter,
             children: [
@@ -84,9 +85,9 @@ class _PodiumPlace extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(6),
+                    top: Radius.circular(AppRadius.md),
                   ),
-                  // Fades out behind the ranking sheet, as in Figma.
+                  // Fades out behind the ranking sheet.
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
@@ -118,7 +119,11 @@ class _PodiumPlace extends StatelessWidget {
                     ),
                     Text(
                       '${entry.points} pts',
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ],
                 ),

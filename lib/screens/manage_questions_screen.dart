@@ -87,7 +87,6 @@ class ManageQuestionsScreen extends StatelessWidget {
                   child: Text(
                     quiz.title,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: CreateQuizColors.text,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),

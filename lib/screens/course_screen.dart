@@ -120,10 +120,7 @@ class _CourseScreenState extends State<CourseScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              course.title,
-              style: textTheme.headlineSmall?.copyWith(color: AppColors.navy),
-            ),
+            Text(course.title, style: textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(course.subject, style: textTheme.bodySmall),
             const SizedBox(height: 24),
@@ -197,9 +194,9 @@ class _PartTile extends StatelessWidget {
         color: color,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? AppColors.primary : AppShadows.hairline,
             width: selected ? 1.4 : 1,
           ),
         ),
@@ -210,11 +207,9 @@ class _PartTile extends StatelessWidget {
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
           title: Text(
             title,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           subtitle:
               subtitle.isEmpty

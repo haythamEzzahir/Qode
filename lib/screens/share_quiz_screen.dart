@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/app_routes.dart';
+import '../core/app_theme.dart';
 import '../models/level.dart';
 import '../models/quiz.dart';
 import '../providers/quiz_catalog_provider.dart';
@@ -60,7 +61,7 @@ class ShareQuizScreen extends StatelessWidget {
 
     return CreateQuizTheme(
       child: Scaffold(
-        backgroundColor: CreateQuizColors.header,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             children: [
@@ -131,7 +132,7 @@ class _ShareCard extends StatelessWidget {
                   runSpacing: 8,
                   alignment: WrapAlignment.center,
                   children: [
-                    QuizPill(quiz.language, color: CreateQuizColors.badge),
+                    QuizPill(quiz.language, color: AppColors.primary),
                     QuizPill(quiz.level.label),
                   ],
                 ),
@@ -142,7 +143,6 @@ class _ShareCard extends StatelessWidget {
                   quiz.title,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: CreateQuizColors.text,
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
                   ),
@@ -207,10 +207,10 @@ class _QuizBadge extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
               color: Colors.white,
-              child: const Text(
+              child: Text(
                 'Quiz Qode',
                 style: TextStyle(
-                  color: CreateQuizColors.badge,
+                  color: AppColors.primary,
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                 ),
@@ -242,27 +242,23 @@ class _CopyRow extends StatelessWidget {
       children: [
         SizedBox(
           width: 64,
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          child: Text(label, style: Theme.of(context).textTheme.titleSmall),
         ),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(color: CreateQuizColors.link),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: AppColors.primary),
           ),
         ),
         IconButton(
           onPressed: onCopy,
           tooltip: tooltip,
-          icon: const Icon(
-            Icons.file_copy,
+          icon: Icon(
+            Icons.file_copy_outlined,
             size: 18,
-            color: CreateQuizColors.link,
+            color: AppColors.primary,
           ),
         ),
       ],

@@ -22,12 +22,12 @@ class CourseCard extends StatelessWidget {
     final count = course.parts.length;
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               if (TechLogo.assetOf(course.subject) != null)
@@ -38,7 +38,7 @@ class CourseCard extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.softBlue,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: const Icon(
                     Icons.menu_book_rounded,
@@ -54,13 +54,11 @@ class CourseCard extends StatelessWidget {
                       course.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.navy,
-                        fontSize: 16,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       '${course.subject} • $count partie${count > 1 ? 's' : ''}',
                       style: Theme.of(context).textTheme.bodySmall,
@@ -68,7 +66,7 @@ class CourseCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.navy),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.hint),
             ],
           ),
         ),

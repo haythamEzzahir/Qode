@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_theme.dart';
 import 'create_quiz_theme.dart';
 
-/// Page layout of the "Create Quiz" Figma frames: beige header, white sheet.
+/// Sheet layout of the creation, share and question flows: translucent header,
+/// rounded white content sheet.
 class QuizSheetScaffold extends StatelessWidget {
   const QuizSheetScaffold({
     super.key,
@@ -21,13 +23,13 @@ class QuizSheetScaffold extends StatelessWidget {
 
     return CreateQuizTheme(
       child: Scaffold(
-        backgroundColor: CreateQuizColors.header,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                 child: Row(
                   children: [
                     SizedBox(
@@ -46,12 +48,9 @@ class QuizSheetScaffold extends StatelessWidget {
                       child: Text(
                         title,
                         textAlign: TextAlign.center,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.headlineSmall?.copyWith(
-                          color: CreateQuizColors.title,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontSize: 18,
                         ),
                       ),
                     ),
@@ -61,12 +60,19 @@ class QuizSheetScaffold extends StatelessWidget {
               ),
               Expanded(
                 child: Material(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   clipBehavior: Clip.antiAlias,
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(24),
+                    top: Radius.circular(28),
                   ),
-                  child: SizedBox(width: double.infinity, child: child),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: AppShadows.hairline),
+                      ),
+                    ),
+                    child: SizedBox(width: double.infinity, child: child),
+                  ),
                 ),
               ),
             ],

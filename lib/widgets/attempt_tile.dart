@@ -42,16 +42,20 @@ class AttemptTile extends StatelessWidget {
                     '${attempt.percent.round()} %',
                     style: textTheme.titleMedium?.copyWith(
                       color: AppColors.primary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${attempt.score}/${attempt.total}',
-                    style: textTheme.bodySmall,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ],
               ),
-              const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.hint),
             ],
           ),
         ),

@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import 'header_icon_box.dart';
 
-/// Page layout of the Figma "login" and "Register" frames: the form on top and
-/// the link to the other page at the bottom. Scrolls when the keyboard is open.
+/// Page layout of the login and register forms: scrollable grouped content and
+/// a footer link centered at the bottom.
 class AuthFormLayout extends StatelessWidget {
   const AuthFormLayout({
     super.key,
@@ -29,7 +29,7 @@ class AuthFormLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     // Keeps the form at most 480 wide on tablets and in landscape.
     final width = MediaQuery.sizeOf(context).width;
-    final side = math.max(32.0, (width - 480) / 2);
+    final side = math.max(24.0, (width - 480) / 2);
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
@@ -37,7 +37,7 @@ class AuthFormLayout extends StatelessWidget {
             SliverFillRemaining(
               hasScrollBody: false,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(side, 4, side, 12),
+                padding: EdgeInsets.fromLTRB(side, 8, side, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -59,7 +59,7 @@ class AuthFormLayout extends StatelessWidget {
                               )
                               : null,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     ...children,
                     const SizedBox(height: 24),
                     const Spacer(),
@@ -69,11 +69,8 @@ class AuthFormLayout extends StatelessWidget {
                       children: [
                         Text(
                           footerText,
-                          style: const TextStyle(
-                            color: Color(0xFF1E232C),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w500),
                         ),
                         TextButton(
                           onPressed: onFooterPressed,
@@ -81,8 +78,8 @@ class AuthFormLayout extends StatelessWidget {
                             foregroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(horizontal: 6),
                             textStyle: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           child: Text(footerAction),

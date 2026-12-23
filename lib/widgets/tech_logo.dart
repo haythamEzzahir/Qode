@@ -34,15 +34,17 @@ class TechLogo extends StatelessWidget {
         height: size,
         padding: EdgeInsets.all(size * 0.14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(size * 0.23),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(size * 0.24),
+          border: Border.all(color: AppShadows.hairline),
+          boxShadow: size >= 36 ? AppShadows.card : null,
         ),
         child:
             asset == null
                 ? Icon(
                   Icons.data_object_rounded,
-                  size: size * 0.7,
-                  color: AppColors.button,
+                  size: size * 0.68,
+                  color: AppColors.primary,
                 )
                 : Image.asset(asset, filterQuality: FilterQuality.medium),
       ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/level.dart';
-import 'create_quiz_theme.dart';
 
 class FieldLabel extends StatelessWidget {
   const FieldLabel(this.text, {super.key});
@@ -14,8 +13,7 @@ class FieldLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(
-          color: CreateQuizColors.text,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),

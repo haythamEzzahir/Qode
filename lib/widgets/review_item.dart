@@ -35,13 +35,20 @@ class ReviewItem extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  isCorrect ? Icons.check_circle : Icons.cancel,
+                  isCorrect
+                      ? Icons.check_circle_rounded
+                      : Icons.highlight_off_rounded,
                   color: isCorrect ? AppColors.success : AppColors.error,
                   size: 22,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Question $number', style: textTheme.titleSmall),
+                  child: Text(
+                    'Question $number',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 if (notice.isNotEmpty) _AiNotice(text: notice),
               ],
@@ -68,7 +75,7 @@ class ReviewItem extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColors.field,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Text.rich(
                 TextSpan(
@@ -145,7 +152,7 @@ class _AiNotice extends StatelessWidget {
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          color: AppColors.primary,
         ),
       ),
     );
