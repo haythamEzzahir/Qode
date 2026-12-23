@@ -59,15 +59,28 @@ class FakeAiQuizService extends AiQuizService {
   Future<List<Question>> Function() onGenerate;
 
   /// The requests received, in order.
-  final List<({String language, Level level, int count})> requests = [];
+  final List<({String? language, Level level, int count})> requests = [];
+
+  /// The prompt of each request.
+  final List<String> prompts = [];
+
+  /// The answers sent with each request.
+  final List<List<AiAnswer>> answers = [];
+
+  /// Title written by the AI.
+  String? title;
 
   @override
-  Future<List<Question>> generate({
-    required String language,
+  Future<AiQuizResult> generate({
     required Level level,
     required int count,
-  }) {
+    String? language,
+    String prompt = '',
+    List<AiAnswer> answers = const [],
+  }) async {
+    prompts.add(prompt);
+    this.answers.add(answers);
     requests.add((language: language, level: level, count: count));
-    return onGenerate();
+    return AiQuizResult(questions: await onGenerate(), title: title);
   }
 }

@@ -6,7 +6,7 @@ import 'package:qode/main.dart';
 import 'package:qode/providers/auth_provider.dart';
 import 'package:qode/providers/history_provider.dart';
 import 'package:qode/providers/quiz_session_provider.dart';
-import 'package:qode/screens/ai_level_screen.dart';
+import 'package:qode/screens/ai_quiz_screen.dart';
 import 'package:qode/screens/home_screen.dart';
 import 'package:qode/screens/leaderboard_screen.dart';
 import 'package:qode/screens/login_screen.dart';
@@ -78,8 +78,11 @@ void main() {
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Quiz IA'));
-    expect(find.byType(AiLevelScreen), findsOneWidget);
-    expect(find.text('Quiz IA – Dart'), findsOneWidget);
+    expect(find.byType(AiQuizScreen), findsOneWidget);
+    final chip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Dart'),
+    );
+    expect(chip.selected, isTrue);
   });
 
   testWidgets('the profile shows the account and the results', (tester) async {

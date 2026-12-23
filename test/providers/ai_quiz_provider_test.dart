@@ -47,6 +47,26 @@ void main() {
       expect(ai.canGenerate, isTrue);
     });
 
+    test('a prompt replaces the language', () async {
+      final service = FakeAiQuizService(() async => _aiQuestions)
+        ..title = 'Les boucles';
+      final ai = AiQuizProvider(service: service)..selectLevel(Level.beginner);
+
+      ai.setPrompt('   ');
+      expect(ai.canGenerate, isFalse);
+      ai.setPrompt('Les boucles');
+      expect(ai.canGenerate, isTrue);
+
+      expect(await ai.generate(), isTrue);
+      expect(service.prompts, ['Les boucles']);
+      expect(service.requests.single.language, isNull);
+      expect(ai.generatedTitle, 'Les boucles');
+
+      ai.reset();
+      expect(ai.prompt, isEmpty);
+      expect(ai.generatedTitle, isNull);
+    });
+
     test('accepts only 5, 10, 15 or 20 questions (BR-13)', () {
       final ai = AiQuizProvider(
         service: FakeAiQuizService(() async => _aiQuestions),
@@ -240,5 +260,59 @@ void main() {
     expect(ai.generatedQuestions, isNull);
     expect(ai.error, isNull);
     expect(ai.isGenerating, isFalse);
+  });
+
+  group('clarification', () {
+    const question = AiClarification('Quel langage ?', ['Java', 'Python']);
+
+    AiQuizProvider unclear(FakeAiQuizService service) =>
+        AiQuizProvider(service: service)
+          ..setPrompt('Les classes')
+          ..selectLevel(Level.beginner);
+
+    test('the answer is sent and the questions arrive', () async {
+      final service = FakeAiQuizService(() async => throw question);
+      final ai = unclear(service);
+
+      expect(await ai.generate(), isFalse);
+      expect(ai.clarification, question);
+      expect(ai.error, isNull);
+      expect(ai.isGenerating, isFalse);
+      expect(await ai.answer('  '), isFalse);
+      expect(service.answers, [isEmpty]);
+
+      service.onGenerate = () async => _aiQuestions;
+      expect(await ai.answer(' Python '), isTrue);
+      expect(service.answers.last, [
+        (question: 'Quel langage ?', answer: 'Python'),
+      ]);
+      expect(service.prompts.last, 'Les classes');
+      expect(ai.clarification, isNull);
+    });
+
+    test('a retry after an error keeps the answer', () async {
+      final service = FakeAiQuizService(() async => throw question);
+      final ai = unclear(service);
+      await ai.generate();
+      service.onGenerate = () async => throw const AiQuizException('Erreur');
+      await ai.answer('Java');
+      expect(ai.error, 'Erreur');
+
+      service.onGenerate = () async => _aiQuestions;
+      expect(await ai.generate(), isTrue);
+      expect(service.answers.last.single.answer, 'Java');
+    });
+
+    test('going back forgets the question and the answers', () async {
+      final service = FakeAiQuizService(() async => throw question);
+      final ai = unclear(service);
+      await ai.generate();
+      await ai.answer('Java');
+      ai.cancel();
+      expect(ai.clarification, isNull);
+
+      await ai.generate();
+      expect(service.answers.last, isEmpty);
+    });
   });
 }

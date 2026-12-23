@@ -65,6 +65,24 @@ void main() {
       expect(find.text('Accueil'), findsOneWidget);
     });
 
+    testWidgets('a quiz from a prompt uses the title of the AI', (
+      tester,
+    ) async {
+      final app = Dev3TestApp(
+        aiService: FakeAiQuizService(() async => _aiQuestions)
+          ..title = 'Les boucles en Dart',
+      );
+      app.ai.setPrompt('Les boucles');
+      app.ai.selectLevel(Level.beginner);
+      await app.ai.generate();
+      await app.open(tester, AppRoutes.aiGenerating);
+
+      final quiz = app.catalog.aiQuizzes.single;
+      expect(quiz.title, 'Les boucles en Dart');
+      expect(quiz.language, _aiQuestions.first.language);
+      expect(find.text('Les boucles en Dart'), findsOneWidget);
+    });
+
     testWidgets('works when the answer arrives before the page opens', (
       tester,
     ) async {
@@ -77,6 +95,33 @@ void main() {
 
       await app.open(tester, AppRoutes.aiGenerating);
 
+      expect(app.catalog.aiQuizzes, hasLength(1));
+      expect(find.text('Question 1/5'), findsOneWidget);
+    });
+
+    testWidgets('the user answers a question of the AI', (tester) async {
+      final service = FakeAiQuizService(
+        () async =>
+            throw const AiClarification('Quel langage ?', ['Java', 'Python']),
+      );
+      final app = await _openGenerating(tester, service);
+      expect(find.text('Quel langage ?'), findsOneWidget);
+
+      // A suggestion answers at once; here the AI asks a second question.
+      service.onGenerate =
+          () async => throw const AiClarification('Quelle notion ?');
+      await _tap(tester, 'Python');
+      expect(find.text('Quelle notion ?'), findsOneWidget);
+
+      service.onGenerate = () async => _aiQuestions;
+      await tester.enterText(find.byType(TextField), 'Les listes');
+      await tester.pump();
+      await _tap(tester, 'Continuer');
+
+      expect(service.answers.last, [
+        (question: 'Quel langage ?', answer: 'Python'),
+        (question: 'Quelle notion ?', answer: 'Les listes'),
+      ]);
       expect(app.catalog.aiQuizzes, hasLength(1));
       expect(find.text('Question 1/5'), findsOneWidget);
     });

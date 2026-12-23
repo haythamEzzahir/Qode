@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../core/app_routes.dart';
 import '../core/app_theme.dart';
 import '../core/start_quiz.dart';
-import '../providers/ai_quiz_provider.dart';
 import '../providers/history_provider.dart';
 import '../providers/quiz_catalog_provider.dart';
 import '../widgets/action_tile.dart';
@@ -85,12 +84,10 @@ class TechnologyScreen extends StatelessWidget {
               title: 'Quiz IA',
               subtitle: 'Générer un autre quiz $technology',
               color: AppColors.softBlue,
-              onTap: () {
-                context.read<AiQuizProvider>().selectLanguage(technology);
-                Navigator.of(
-                  context,
-                ).pushNamed(AppRoutes.aiLevel, arguments: technology);
-              },
+              onTap:
+                  () => Navigator.of(
+                    context,
+                  ).pushNamed(AppRoutes.aiQuiz, arguments: technology),
             ),
           ],
         ),

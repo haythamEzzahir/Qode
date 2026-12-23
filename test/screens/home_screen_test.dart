@@ -33,7 +33,7 @@ Widget _app() {
         AppRoutes.play: (_) => const Scaffold(body: Text('Play route')),
         AppRoutes.result: (_) => const Scaffold(body: Text('Result route')),
         AppRoutes.login: (_) => const Scaffold(body: Text('Login route')),
-        AppRoutes.aiLanguage: (_) => const Scaffold(body: Text('AI route')),
+        AppRoutes.aiQuiz: (_) => const Scaffold(body: Text('AI route')),
         AppRoutes.create: (_) => const Scaffold(body: Text('Create route')),
         AppRoutes.profile: (_) => const Scaffold(body: Text('Profile route')),
         AppRoutes.technology:

@@ -49,7 +49,7 @@ Widget _app({HistoryProvider? history, QuizCatalogProvider? catalog}) {
             (_) => const Scaffold(body: Text('Manage route')),
         AppRoutes.play: (_) => const Scaffold(body: Text('Play route')),
         AppRoutes.result: (_) => const Scaffold(body: Text('Result route')),
-        AppRoutes.aiLanguage: (_) => const Scaffold(body: Text('AI route')),
+        AppRoutes.aiQuiz: (_) => const Scaffold(body: Text('AI route')),
       },
     ),
   );

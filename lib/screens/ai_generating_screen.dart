@@ -9,10 +9,12 @@ import '../models/level.dart';
 import '../providers/ai_quiz_provider.dart';
 import '../providers/quiz_catalog_provider.dart';
 import '../providers/quiz_session_provider.dart';
+import '../services/ai_quiz_service.dart';
 import '../widgets/qode_app_bar.dart';
 import '../widgets/qode_button.dart';
 
 /// Last step of the AI quiz: wait for the questions, then open the quiz.
+/// When the request is unclear, the user first answers a question of the AI.
 class AiGeneratingScreen extends StatefulWidget {
   const AiGeneratingScreen({super.key});
 
@@ -45,21 +47,17 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
 
   /// On success: save the quiz, start the session and open the play screen.
   void _openQuizWhenReady() {
-    final language = _ai.language;
     final level = _ai.level;
     final questions = _ai.generatedQuestions;
-    if (!mounted ||
-        _quizOpened ||
-        language == null ||
-        level == null ||
-        questions == null) {
+    if (!mounted || _quizOpened || level == null || questions == null) {
       return;
     }
     _quizOpened = true;
 
     final catalog = context.read<QuizCatalogProvider>();
     final quiz = catalog.addAiQuiz(
-      language: language,
+      title: _ai.generatedTitle,
+      language: questions.first.language,
       level: level,
       questions: questions,
     );
@@ -81,6 +79,7 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
   Widget build(BuildContext context) {
     final ai = context.watch<AiQuizProvider>();
     final error = ai.error;
+    final clarification = ai.clarification;
 
     return PopScope(
       // Runs for every way to leave: "Annuler", the arrow, the phone button.
@@ -95,10 +94,19 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child:
-                error == null
+                clarification != null
+                    ? _ClarificationView(
+                      // A new question starts with an empty answer.
+                      key: ObjectKey(clarification),
+                      clarification: clarification,
+                      onAnswer: (answer) => unawaited(_ai.answer(answer)),
+                      onBack: _goBack,
+                    )
+                    : error == null
                     ? _LoadingView(
                       details:
-                          '${ai.language ?? ''} • ${ai.level?.label ?? ''} • '
+                          '${ai.language ?? 'Quiz personnalisé'} • '
+                          '${ai.level?.label ?? ''} • '
                           '${ai.count} questions',
                       onCancel: _goBack,
                     )
@@ -138,6 +146,103 @@ class _LoadingView extends StatelessWidget {
         Text(details, style: textTheme.bodySmall, textAlign: TextAlign.center),
         const SizedBox(height: 32),
         QodeButton(label: 'Annuler', outlined: true, onPressed: onCancel),
+      ],
+    );
+  }
+}
+
+/// The question of the AI: tap a suggestion or write an answer.
+class _ClarificationView extends StatefulWidget {
+  const _ClarificationView({
+    super.key,
+    required this.clarification,
+    required this.onAnswer,
+    required this.onBack,
+  });
+
+  final AiClarification clarification;
+  final ValueChanged<String> onAnswer;
+  final VoidCallback onBack;
+
+  @override
+  State<_ClarificationView> createState() => _ClarificationViewState();
+}
+
+class _ClarificationViewState extends State<_ClarificationView> {
+  final TextEditingController _answer = TextEditingController();
+
+  @override
+  void dispose() {
+    _answer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(
+          Icons.help_outline_rounded,
+          size: 48,
+          color: AppColors.primary,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'L’IA a besoin d’une précision',
+          style: textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          widget.clarification.question,
+          style: textTheme.titleLarge?.copyWith(color: AppColors.navy),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 24),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            for (final suggestion in widget.clarification.suggestions)
+              ActionChip(
+                label: Text(suggestion),
+                onPressed: () => widget.onAnswer(suggestion),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _answer,
+          minLines: 1,
+          maxLines: 4,
+          maxLength: AiQuizService.maxAnswerLength,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            hintText: 'Ou écrivez votre réponse…',
+            fillColor: AppColors.surface,
+          ),
+        ),
+        const SizedBox(height: 16),
+        ValueListenableBuilder(
+          valueListenable: _answer,
+          builder:
+              (context, answer, _) => QodeButton(
+                label: 'Continuer',
+                onPressed:
+                    answer.text.trim().isEmpty
+                        ? null
+                        : () => widget.onAnswer(answer.text),
+              ),
+        ),
+        const SizedBox(height: 12),
+        QodeButton(
+          label: 'Modifier ma demande',
+          outlined: true,
+          onPressed: widget.onBack,
+        ),
       ],
     );
   }

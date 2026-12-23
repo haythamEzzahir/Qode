@@ -251,10 +251,12 @@ class QuizCatalogProvider extends ChangeNotifier {
     return true;
   }
 
+  /// Without a [title], the quiz is named after its language and level.
   Quiz addAiQuiz({
     required String language,
     required Level level,
     required List<Question> questions,
+    String? title,
   }) {
     final trimmedLanguage = language.trim();
     if (trimmedLanguage.isEmpty || questions.isEmpty) {
@@ -284,7 +286,7 @@ class QuizCatalogProvider extends ChangeNotifier {
 
     final quiz = Quiz(
       id: _generateUniqueCode(),
-      title: 'Quiz IA – $canonicalLanguage (${level.label})',
+      title: title ?? 'Quiz IA – $canonicalLanguage (${level.label})',
       language: canonicalLanguage,
       level: level,
       questionIds: storedIds,

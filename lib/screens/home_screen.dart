@@ -173,7 +173,7 @@ class HomeScreen extends StatelessWidget {
                           onTap:
                               () => Navigator.of(
                                 context,
-                              ).pushNamed(AppRoutes.aiLanguage),
+                              ).pushNamed(AppRoutes.aiQuiz),
                         ),
                         const SizedBox(height: 12),
                         ActionTile(

@@ -15,8 +15,7 @@ class AppRoutes {
   static const String result = '/result';
   static const String correction = '/correction';
   static const String history = '/history';
-  static const String aiLanguage = '/ai';
-  static const String aiLevel = '/ai/level';
+  static const String aiQuiz = '/ai';
   static const String aiGenerating = '/ai/generating';
   static const String manageQuestions = '/manage-questions';
   static const String questionForm = '/questions/form';

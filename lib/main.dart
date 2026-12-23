@@ -11,8 +11,7 @@ import 'providers/history_provider.dart';
 import 'providers/quiz_catalog_provider.dart';
 import 'providers/quiz_session_provider.dart';
 import 'screens/ai_generating_screen.dart';
-import 'screens/ai_language_screen.dart';
-import 'screens/ai_level_screen.dart';
+import 'screens/ai_quiz_screen.dart';
 import 'screens/correction_screen.dart';
 import 'screens/create_quiz_details_screen.dart';
 import 'screens/create_quiz_question_screen.dart';
@@ -138,12 +137,11 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
       );
     case AppRoutes.history:
       return _page(settings, const HistoryScreen());
-    case AppRoutes.aiLanguage:
-      return _page(settings, const AiLanguageScreen());
-    case AppRoutes.aiLevel:
+    case AppRoutes.aiQuiz:
+      final language = _stringArg(settings.arguments);
       return _page(
         settings,
-        AiLevelScreen(language: _stringArg(settings.arguments)),
+        AiQuizScreen(language: language.isEmpty ? null : language),
       );
     case AppRoutes.aiGenerating:
       return _page(settings, const AiGeneratingScreen());

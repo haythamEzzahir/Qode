@@ -11,8 +11,7 @@ import 'package:qode/providers/history_provider.dart';
 import 'package:qode/providers/quiz_catalog_provider.dart';
 import 'package:qode/providers/quiz_session_provider.dart';
 import 'package:qode/screens/ai_generating_screen.dart';
-import 'package:qode/screens/ai_language_screen.dart';
-import 'package:qode/screens/ai_level_screen.dart';
+import 'package:qode/screens/ai_quiz_screen.dart';
 import 'package:qode/screens/enter_code_screen.dart';
 import 'package:qode/screens/play_screen.dart';
 import 'package:qode/screens/quiz_found_screen.dart';
@@ -95,8 +94,7 @@ class Dev3TestApp {
       AppRoutes.join => const EnterCodeScreen(),
       AppRoutes.quizFound => QuizFoundScreen(code: arguments! as String),
       AppRoutes.play => const PlayScreen(),
-      AppRoutes.aiLanguage => const AiLanguageScreen(),
-      AppRoutes.aiLevel => AiLevelScreen(language: arguments! as String),
+      AppRoutes.aiQuiz => AiQuizScreen(language: arguments as String?),
       AppRoutes.aiGenerating => const AiGeneratingScreen(),
       AppRoutes.result => Scaffold(body: Text('Résultat $arguments')),
       _ => const Scaffold(body: Text('Accueil')),
