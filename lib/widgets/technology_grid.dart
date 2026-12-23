@@ -1,7 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
-import 'quiz_visual.dart';
+import 'tech_logo.dart';
+
+/// Accent colour of each technology: it tints the card, its border and arrow.
+const Map<String, Color> _accents = {
+  'Dart': Color(0xFF0B8FB3),
+  'Python': Color(0xFF3A6EA5),
+  'Java': Color(0xFFD9622B),
+  'JavaScript': Color(0xFFD9A400),
+  'C': Color(0xFF607D8B),
+  'C++': Color(0xFF2F6FDE),
+  'PHP': Color(0xFF7E57C2),
+  'SQL': Color(0xFF2E9E6B),
+};
 
 /// Cards of the technologies on the home page: two per row on a phone, four
 /// on a wide screen.
@@ -61,9 +73,15 @@ class _TechnologyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = _accents[technology] ?? AppColors.primary;
+    Color tint(double amount) => Color.lerp(Colors.white, accent, amount)!;
+
     return Material(
-      color: AppColors.surfaceMuted,
-      borderRadius: BorderRadius.circular(20),
+      color: tint(0.10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: tint(0.30)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -72,17 +90,42 @@ class _TechnologyCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              QuizVisual(language: technology, size: 60),
-              const SizedBox(height: 12),
-              // A long name gets smaller instead of being cut.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  technology,
-                  style: const TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TechLogo(language: technology, size: 52),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tint(0.24),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Padding(
+                      padding: EdgeInsets.all(6),
+                      child: Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              // A long name gets smaller instead of being cut. The fixed
+              // height keeps the cards of a row aligned.
+              SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(24),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    technology,
+                    style: const TextStyle(
+                      color: AppColors.navy,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
