@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/app_routes.dart';
 import '../providers/history_provider.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/qode_app_bar.dart';
 import '../widgets/review_item.dart';
 
 /// N5. Correction built only from the attempt's own copy of its questions, so
@@ -18,7 +19,7 @@ class CorrectionScreen extends StatelessWidget {
     final attempt = context.watch<HistoryProvider>().findById(attemptId);
     if (attempt == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Correction')),
+        appBar: QodeAppBar(title: const Text('Correction')),
         body: EmptyState(
           message: 'Cette correction est introuvable.',
           icon: Icons.error_outline,
@@ -34,7 +35,7 @@ class CorrectionScreen extends StatelessWidget {
     final questions = attempt.questions;
     if (questions.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Correction')),
+        appBar: QodeAppBar(title: const Text('Correction')),
         body: const EmptyState(
           message: 'Cette tentative ne contient aucune question.',
           icon: Icons.quiz_outlined,
@@ -43,7 +44,7 @@ class CorrectionScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Correction')),
+      appBar: QodeAppBar(title: const Text('Correction')),
       body: ListView.builder(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         itemCount: questions.length + 1,

@@ -6,6 +6,7 @@ import '../core/app_theme.dart';
 import '../models/level.dart';
 import '../providers/history_provider.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/qode_app_bar.dart';
 import '../widgets/qode_button.dart';
 import '../widgets/quiz_pill.dart';
 import '../widgets/score_summary.dart';
@@ -25,7 +26,7 @@ class ResultScreen extends StatelessWidget {
     final attempt = context.watch<HistoryProvider>().findById(attemptId);
     if (attempt == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Résultat')),
+        appBar: QodeAppBar(title: const Text('Résultat')),
         body: EmptyState(
           message: 'Ce résultat est introuvable.',
           icon: Icons.error_outline,
@@ -43,7 +44,7 @@ class ResultScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Résultat')),
+      appBar: QodeAppBar(title: const Text('Résultat')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [

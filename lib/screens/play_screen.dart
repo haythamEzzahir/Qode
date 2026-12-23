@@ -12,6 +12,7 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/header_icon_box.dart';
 import '../widgets/option_tile.dart';
+import '../widgets/qode_app_bar.dart';
 import '../widgets/qode_button.dart';
 import '../widgets/quiz_pill.dart';
 import '../widgets/quiz_progress_bar.dart';
@@ -294,7 +295,7 @@ class _NoSessionView extends StatelessWidget {
     final isClosing = ModalRoute.of(context)?.isCurrent == false;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: QodeAppBar(),
       body:
           isClosing
               ? null

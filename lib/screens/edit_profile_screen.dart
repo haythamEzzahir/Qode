@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import '../widgets/qode_app_bar.dart';
 import '../widgets/qode_button.dart';
 
 /// Changes the name and email of the current user. Field errors come from
@@ -105,7 +106,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Modifier le profil')),
+      appBar: QodeAppBar(title: const Text('Modifier le profil')),
       body: SafeArea(
         top: false,
         child: ListView(

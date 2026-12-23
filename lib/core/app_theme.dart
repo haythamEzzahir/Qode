@@ -54,7 +54,6 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: true,
         toolbarHeight: 68,
-        leadingWidth: 72,
         foregroundColor: AppColors.navy,
         // Dark status bar icons, readable on the cream background.
         systemOverlayStyle: SystemUiOverlayStyle.dark,

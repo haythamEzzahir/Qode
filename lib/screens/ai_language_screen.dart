@@ -5,6 +5,7 @@ import '../core/app_routes.dart';
 import '../data/technologies.dart';
 import '../providers/ai_quiz_provider.dart';
 import '../widgets/language_option_card.dart';
+import '../widgets/qode_app_bar.dart';
 
 /// First step of the AI quiz: choose a programming language.
 class AiLanguageScreen extends StatelessWidget {
@@ -15,7 +16,7 @@ class AiLanguageScreen extends StatelessWidget {
     final selectedLanguage = context.watch<AiQuizProvider>().language;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Choisissez un langage')),
+      appBar: QodeAppBar(title: const Text('Choisissez un langage')),
       body: GridView.builder(
         padding: const EdgeInsets.all(20),
         // As many columns as possible, each one at most 200 pixels wide.

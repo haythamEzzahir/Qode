@@ -9,6 +9,7 @@ import '../providers/history_provider.dart';
 import '../providers/quiz_catalog_provider.dart';
 import '../widgets/action_tile.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/qode_app_bar.dart';
 import '../widgets/quiz_card.dart';
 import '../widgets/tech_logo.dart';
 
@@ -26,7 +27,7 @@ class TechnologyScreen extends StatelessWidget {
 
     if (quizzes.isEmpty) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: QodeAppBar(),
         body: const EmptyState(
           message: 'Aucun quiz pour cette technologie.',
           icon: Icons.quiz_outlined,
@@ -35,7 +36,7 @@ class TechnologyScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: QodeAppBar(),
       body: SafeArea(
         top: false,
         child: ListView(

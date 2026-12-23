@@ -12,6 +12,7 @@ import '../providers/quiz_catalog_provider.dart';
 import '../providers/quiz_session_provider.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/level_chip.dart';
+import '../widgets/qode_app_bar.dart';
 import '../widgets/qode_button.dart';
 import '../widgets/quiz_card.dart';
 
@@ -28,7 +29,7 @@ class AiLevelScreen extends StatelessWidget {
     final savedQuizzes = catalog.aiQuizzes;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Quiz IA – $language')),
+      appBar: QodeAppBar(title: Text('Quiz IA – $language')),
       body: ListView.builder(
         padding: const EdgeInsets.all(20),
         // The first item is the form, the others are the saved quizzes.

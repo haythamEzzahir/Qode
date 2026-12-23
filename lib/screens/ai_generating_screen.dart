@@ -9,6 +9,7 @@ import '../models/level.dart';
 import '../providers/ai_quiz_provider.dart';
 import '../providers/quiz_catalog_provider.dart';
 import '../providers/quiz_session_provider.dart';
+import '../widgets/qode_app_bar.dart';
 import '../widgets/qode_button.dart';
 
 /// Last step of the AI quiz: wait for the questions, then open the quiz.
@@ -89,7 +90,7 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Génération du quiz')),
+        appBar: QodeAppBar(title: const Text('Génération du quiz')),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),

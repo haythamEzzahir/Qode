@@ -6,6 +6,7 @@ import '../core/app_theme.dart';
 import '../providers/history_provider.dart';
 import '../widgets/attempt_tile.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/qode_app_bar.dart';
 
 /// N6. Every finished attempt, newest first, with a language filter and
 /// indicators (BR-07, BR-15).
@@ -25,7 +26,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     if (history.count == 0) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Historique')),
+        appBar: QodeAppBar(title: const Text('Historique')),
         body: EmptyState(
           message:
               'Aucune tentative pour le moment.\n'
@@ -45,7 +46,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final attempts = history.filter(language: selected);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Historique')),
+      appBar: QodeAppBar(title: const Text('Historique')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

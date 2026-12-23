@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_routes.dart';
 import '../core/app_theme.dart';
+import '../widgets/qode_app_bar.dart';
 
 /// The user types a quiz code to join a quiz.
 class EnterCodeScreen extends StatefulWidget {
@@ -53,7 +54,7 @@ class _EnterCodeScreenState extends State<EnterCodeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Rejoindre un quiz')),
+      appBar: QodeAppBar(title: const Text('Rejoindre un quiz')),
       body: SafeArea(
         child: Form(
           key: _formKey,
