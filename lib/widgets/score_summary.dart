@@ -34,7 +34,7 @@ class ScoreSummary extends StatelessWidget {
                   strokeWidth: 12,
                   strokeCap: StrokeCap.round,
                   color: _ringColor,
-                  backgroundColor: AppColors.border,
+                  backgroundColor: AppColors.pill,
                 ),
               ),
               Text(

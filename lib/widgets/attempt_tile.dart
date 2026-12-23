@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import '../models/level.dart';
 import '../models/quiz_attempt.dart';
+import 'quiz_visual.dart';
 
 /// One history row: language, level, date and score (BR-15).
 class AttemptTile extends StatelessWidget {
@@ -22,18 +23,7 @@ class AttemptTile extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                child: Text(
-                  '${attempt.percent.round()} %',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
+              QuizVisual(language: attempt.language, size: 56),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -45,9 +35,21 @@ class AttemptTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(
-                '${attempt.score}/${attempt.total}',
-                style: textTheme.titleMedium,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${attempt.percent.round()} %',
+                    style: textTheme.titleMedium?.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${attempt.score}/${attempt.total}',
+                    style: textTheme.bodySmall,
+                  ),
+                ],
               ),
               const Icon(Icons.chevron_right, color: AppColors.textSecondary),
             ],

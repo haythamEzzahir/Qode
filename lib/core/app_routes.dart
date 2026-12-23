@@ -20,6 +20,9 @@ class AppRoutes {
   static const String aiGenerating = '/ai/generating';
   static const String manageQuestions = '/manage-questions';
   static const String questionForm = '/questions/form';
+  static const String technology = '/technology';
+  static const String profile = '/profile';
+  static const String editProfile = '/profile/edit';
 }
 
 class QuestionFormArgs {

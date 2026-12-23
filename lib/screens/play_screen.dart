@@ -4,14 +4,19 @@ import 'package:provider/provider.dart';
 import '../core/app_routes.dart';
 import '../core/app_theme.dart';
 import '../models/content_source.dart';
+import '../models/level.dart';
 import '../models/question.dart';
 import '../providers/history_provider.dart';
 import '../providers/quiz_session_provider.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/header_icon_box.dart';
 import '../widgets/option_tile.dart';
 import '../widgets/qode_button.dart';
+import '../widgets/quiz_pill.dart';
 import '../widgets/quiz_progress_bar.dart';
+import '../widgets/stacked_sheet.dart';
+import '../widgets/tech_logo.dart';
 
 /// Plays the quiz stored in [QuizSessionProvider], one question at a time.
 class PlayScreen extends StatelessWidget {
@@ -36,23 +41,29 @@ class PlayScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(session.quizTitle ?? '')),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: QuizProgressBar(current: index + 1, total: total),
-            ),
-            Expanded(
-              child: _QuestionView(
-                // A new key per question puts the scroll back to the top.
-                key: ValueKey(index),
-                question: session.questions[index],
-                selectedOption: session.answers[index],
-                onOptionSelected: session.answer,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _Header(
+                title: session.quizTitle ?? '',
+                language: session.questions[index].language,
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                child: QuizProgressBar(current: index + 1, total: total),
+              ),
+              Expanded(
+                child: _QuestionView(
+                  // A new key per question puts the scroll back to the top.
+                  key: ValueKey(index),
+                  question: session.questions[index],
+                  selectedOption: session.answers[index],
+                  onOptionSelected: session.answer,
+                ),
+              ),
+            ],
+          ),
         ),
         bottomNavigationBar: _NavigationButtons(
           isFirst: index == 0,
@@ -111,6 +122,50 @@ class PlayScreen extends StatelessWidget {
   }
 }
 
+/// Quiz title and the close button, which is a back button with a cross.
+class _Header extends StatelessWidget {
+  const _Header({required this.title, required this.language});
+
+  final String title;
+  final String language;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TechLogo(language: language),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: AppColors.navy,
+                  fontSize: 28,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          ActionIconTheme(
+            data: ActionIconThemeData(
+              backButtonIconBuilder:
+                  (_) => const HeaderIconBox(icon: Icons.close),
+            ),
+            child: const BackButton(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The question text and its four options.
 class _QuestionView extends StatelessWidget {
   const _QuestionView({
@@ -126,38 +181,54 @@ class _QuestionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     // Empty for manual questions, a warning for AI questions (BR-08).
     final notice = question.source.notice;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(question.statement, style: textTheme.titleMedium),
-                if (notice.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(notice, style: textTheme.bodySmall),
+        StackedSheet(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (question.language.isNotEmpty)
+                    QuizPill(question.language, color: AppColors.accent),
+                  QuizPill(question.level.label),
                 ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                question.statement,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Color(0xFF3D3D3D),
+                  fontSize: 24,
+                  height: 1.3,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (notice.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(notice, style: Theme.of(context).textTheme.bodySmall),
               ],
-            ),
+              const SizedBox(height: 28),
+              for (final (index, option) in question.options.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: OptionTile(
+                    letter: String.fromCharCode('a'.codeUnitAt(0) + index),
+                    text: option,
+                    selected: index == selectedOption,
+                    onTap: () => onOptionSelected(index),
+                  ),
+                ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        for (var index = 0; index < question.options.length; index++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: OptionTile(
-              text: question.options[index],
-              selected: index == selectedOption,
-              onTap: () => onOptionSelected(index),
-            ),
-          ),
       ],
     );
   }
@@ -182,7 +253,7 @@ class _NavigationButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: AppColors.background,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
@@ -198,6 +269,7 @@ class _NavigationButtons extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
+                flex: 2,
                 child: QodeButton(
                   label: isLast ? 'Terminer' : 'Suivant',
                   onPressed: isLast ? onSubmit : onNext,

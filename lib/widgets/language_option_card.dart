@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
+import 'quiz_visual.dart';
 
 /// One programming language of the AI quiz grid.
 class LanguageOptionCard extends StatelessWidget {
@@ -36,7 +37,7 @@ class LanguageOptionCard extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.code, size: 32, color: AppColors.primary),
+                QuizVisual(language: language, size: 56),
                 const SizedBox(height: 8),
                 Text(
                   language,

@@ -67,7 +67,7 @@ class ReviewItem extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: AppColors.field,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text.rich(
@@ -137,7 +137,7 @@ class _AiNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.15),
+        color: AppColors.softBlue,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(

@@ -2,23 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_routes.dart';
+import '../data/technologies.dart';
 import '../providers/ai_quiz_provider.dart';
 import '../widgets/language_option_card.dart';
 
 /// First step of the AI quiz: choose a programming language.
 class AiLanguageScreen extends StatelessWidget {
   const AiLanguageScreen({super.key});
-
-  static const List<String> _languages = [
-    'Dart',
-    'Python',
-    'Java',
-    'JavaScript',
-    'C',
-    'C++',
-    'PHP',
-    'SQL',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +21,13 @@ class AiLanguageScreen extends StatelessWidget {
         // As many columns as possible, each one at most 200 pixels wide.
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 200,
-          mainAxisExtent: 120,
+          mainAxisExtent: 128,
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
         ),
-        itemCount: _languages.length,
+        itemCount: technologies.length,
         itemBuilder: (context, index) {
-          final language = _languages[index];
+          final language = technologies[index];
           return LanguageOptionCard(
             language: language,
             selected: language == selectedLanguage,

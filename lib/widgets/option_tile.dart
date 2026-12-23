@@ -9,11 +9,15 @@ class OptionTile extends StatelessWidget {
     required this.text,
     required this.selected,
     required this.onTap,
+    this.letter,
   });
 
   final String text;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Letter shown before the text: "a", "b", "c" or "d".
+  final String? letter;
 
   @override
   Widget build(BuildContext context) {
@@ -21,29 +25,51 @@ class OptionTile extends StatelessWidget {
       // Lets screen readers say which answer is selected.
       button: true,
       selected: selected,
-      child: Card(
+      child: Material(
+        color: selected ? const Color(0xFFEDEFFD) : const Color(0xFFF9F9F9),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           side: BorderSide(
-            color: selected ? AppColors.primary : AppColors.border,
-            width: selected ? 1.6 : 1,
+            color: selected ? AppColors.primary : const Color(0xFFDADADA),
+            width: selected ? 1.6 : 1.2,
           ),
         ),
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
             child: Row(
               children: [
+                if (letter != null) ...[
+                  Text(
+                    '$letter)',
+                    style: const TextStyle(
+                      color: Color(0xFF3D3D3D),
+                      fontSize: 20,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    text,
+                    style: const TextStyle(
+                      color: Color(0xFF3D3D3D),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Icon(
                   selected
                       ? Icons.radio_button_checked
                       : Icons.radio_button_unchecked,
-                  color: selected ? AppColors.primary : AppColors.textSecondary,
+                  size: 20,
+                  color: selected ? AppColors.primary : AppColors.hint,
                 ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(text)),
               ],
             ),
           ),

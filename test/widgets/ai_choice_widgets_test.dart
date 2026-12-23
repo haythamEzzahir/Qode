@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qode/core/app_theme.dart';
 import 'package:qode/models/level.dart';
@@ -46,4 +47,21 @@ void main() {
     await tester.tap(find.text('Débutant'));
     expect(taps, 1);
   });
+
+  for (final selected in [true, false]) {
+    testWidgets('LevelChip text is readable, selected: $selected', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        LevelChip(level: Level.beginner, selected: selected, onTap: () {}),
+      );
+
+      final text = tester.renderObject<RenderParagraph>(find.text('Débutant'));
+      expect(
+        text.text.style?.color,
+        selected ? Colors.white : AppColors.textPrimary,
+      );
+    });
+  }
 }

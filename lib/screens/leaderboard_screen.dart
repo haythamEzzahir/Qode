@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_routes.dart';
 import '../core/app_theme.dart';
 import '../data/demo_leaderboard.dart';
 import '../models/leaderboard_entry.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/leaderboard_row.dart';
+import '../widgets/main_tabs_bar.dart';
 import '../widgets/podium.dart';
 import '../widgets/qode_bottom_bar.dart';
 
@@ -30,103 +30,147 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Classement')),
-        bottomNavigationBar: QodeBottomBar(
-          currentIndex: 2,
-          onTabSelected: (index) => _onTabSelected(context, index),
-          onCreatePressed: () => _openCreateSheet(context),
-        ),
-        body: Column(
-          children: [
-            TabBar(
-              labelColor: AppColors.primary,
-              unselectedLabelColor: AppColors.textSecondary,
-              tabs: [
-                Tab(text: LeaderboardPeriod.weekly.label),
-                Tab(text: LeaderboardPeriod.allTime.label),
-              ],
-              onTap: (index) {
-                setState(() {
-                  _period =
-                      index == 0
-                          ? LeaderboardPeriod.weekly
-                          : LeaderboardPeriod.allTime;
-                });
-              },
-            ),
-            Expanded(
-              child:
-                  entries.isEmpty
-                      ? const EmptyState(
-                        message: 'Aucun classement disponible.',
-                        icon: Icons.leaderboard_outlined,
-                      )
-                      : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                        itemCount: entries.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return _LeaderboardHeader(entries: entries);
-                          }
-                          final entry = entries[index - 1];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: LeaderboardRow(rank: index, entry: entry),
-                          );
-                        },
-                      ),
-            ),
-          ],
+        extendBody: true,
+        bottomNavigationBar: const MainTabsBar(currentIndex: 2),
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                child: Text(
+                  'Classement',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(color: AppColors.navy),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _PeriodTabs(
+                  onChanged: (period) => setState(() => _period = period),
+                ),
+              ),
+              Expanded(
+                child:
+                    entries.isEmpty
+                        ? const EmptyState(
+                          message: 'Aucun classement disponible.',
+                          icon: Icons.leaderboard_outlined,
+                        )
+                        : CustomScrollView(
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: _PodiumSection(entries: entries),
+                            ),
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: _RankingSheet(entries: entries),
+                            ),
+                          ],
+                        ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-
-  void _onTabSelected(BuildContext context, int index) {
-    if (index == 0) {
-      Navigator.of(
-        context,
-      ).pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
-    } else if (index == 1) {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.yourQuizzes);
-    }
-  }
-
-  Future<void> _openCreateSheet(BuildContext context) {
-    return showCreateQuizSheet(
-      context,
-      onCreateQuiz: () {
-        if (context.mounted) {
-          Navigator.of(context).pushNamed(AppRoutes.create);
-        }
-      },
-      onAiQuiz: () {
-        if (context.mounted) {
-          Navigator.of(context).pushNamed(AppRoutes.aiLanguage);
-        }
-      },
-    );
-  }
 }
 
-class _LeaderboardHeader extends StatelessWidget {
-  const _LeaderboardHeader({required this.entries});
+/// Blue pill switch between the two periods.
+class _PeriodTabs extends StatelessWidget {
+  const _PeriodTabs({required this.onChanged});
+
+  final ValueChanged<LeaderboardPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: TabBar(
+        labelColor: Colors.white,
+        unselectedLabelColor: AppColors.primary,
+        labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+        ),
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicator: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        splashBorderRadius: BorderRadius.circular(20),
+        tabs: [
+          for (final period in _periods) Tab(height: 40, text: period.label),
+        ],
+        onTap: (index) => onChanged(_periods[index]),
+      ),
+    );
+  }
+
+  static const _periods = [LeaderboardPeriod.weekly, LeaderboardPeriod.allTime];
+}
+
+class _PodiumSection extends StatelessWidget {
+  const _PodiumSection({required this.entries});
 
   final List<LeaderboardEntry> entries;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('Top 3', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 10),
-        Podium(topThree: entries.take(3).toList(growable: false)),
-        const SizedBox(height: 20),
-        Text('Classement complet', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 10),
-      ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Top 3', style: Theme.of(context).textTheme.titleLarge),
+          Podium(topThree: entries.take(3).toList(growable: false)),
+        ],
+      ),
+    );
+  }
+}
+
+class _RankingSheet extends StatelessWidget {
+  const _RankingSheet({required this.entries});
+
+  final List<LeaderboardEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        24,
+        20,
+        QodeBottomBar.bottomSpace(context),
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Classement complet',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 14),
+          for (final (index, entry) in entries.indexed) ...[
+            LeaderboardRow(rank: index + 1, entry: entry),
+            const SizedBox(height: 10),
+          ],
+        ],
+      ),
     );
   }
 }

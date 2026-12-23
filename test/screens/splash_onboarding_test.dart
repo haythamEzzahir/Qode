@@ -101,7 +101,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Bienvenue sur Qode !'), findsOneWidget);
-      expect(find.text('Commencer'), findsNothing);
+      expect(find.byTooltip('Commencer'), findsNothing);
 
       await tester.tap(find.byTooltip('Suivant'));
       await tester.pumpAndSettle();
@@ -111,7 +111,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Testez-vous avec Qode'), findsOneWidget);
 
-      await tester.tap(find.text('Commencer'));
+      await tester.tap(find.byTooltip('Commencer'));
       await tester.pumpAndSettle();
 
       expect(find.text('Login route'), findsOneWidget);

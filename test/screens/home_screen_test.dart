@@ -4,23 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:qode/core/app_routes.dart';
 import 'package:qode/core/app_theme.dart';
 import 'package:qode/data/demo_dataset.dart';
-import 'package:qode/models/quiz_attempt.dart';
+import 'package:qode/data/technologies.dart';
 import 'package:qode/providers/auth_provider.dart';
 import 'package:qode/providers/history_provider.dart';
 import 'package:qode/providers/quiz_catalog_provider.dart';
 import 'package:qode/providers/quiz_session_provider.dart';
 import 'package:qode/screens/home_screen.dart';
 
-class _FixedHistoryProvider extends HistoryProvider {
-  _FixedHistoryProvider(this._attempts);
-
-  final List<QuizAttempt> _attempts;
-
-  @override
-  List<QuizAttempt> get attempts => _attempts;
-}
-
-Widget _app({HistoryProvider? history}) {
+Widget _app() {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => AuthProvider()),
@@ -31,7 +22,7 @@ Widget _app({HistoryProvider? history}) {
               seedQuizzes: seedQuizzes,
             ),
       ),
-      ChangeNotifierProvider.value(value: history ?? HistoryProvider()),
+      ChangeNotifierProvider(create: (_) => HistoryProvider()),
       ChangeNotifierProvider(create: (_) => QuizSessionProvider()),
     ],
     child: MaterialApp(
@@ -43,6 +34,14 @@ Widget _app({HistoryProvider? history}) {
         AppRoutes.result: (_) => const Scaffold(body: Text('Result route')),
         AppRoutes.login: (_) => const Scaffold(body: Text('Login route')),
         AppRoutes.aiLanguage: (_) => const Scaffold(body: Text('AI route')),
+        AppRoutes.create: (_) => const Scaffold(body: Text('Create route')),
+        AppRoutes.profile: (_) => const Scaffold(body: Text('Profile route')),
+        AppRoutes.technology:
+            (context) => Scaffold(
+              body: Text(
+                'Technology ${ModalRoute.of(context)!.settings.arguments}',
+              ),
+            ),
         AppRoutes.leaderboard:
             (_) => const Scaffold(body: Text('Leaderboard route')),
       },
@@ -51,7 +50,7 @@ Widget _app({HistoryProvider? history}) {
 }
 
 void main() {
-  testWidgets('Home shows greeting, featured quiz, actions and result', (
+  testWidgets('Home shows greeting, featured quiz and every technology', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(800, 1600);
@@ -59,30 +58,52 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final attempt = QuizAttempt(
-      id: 'attempt-1',
-      quizId: 'DART26',
-      questions: seedQuestions.take(5).toList(),
-      answers: const [1, 1, 1, 1, 1],
-      date: DateTime(2026, 1, 13),
-      score: 5,
-    );
-
-    await tester.pumpWidget(_app(history: _FixedHistoryProvider([attempt])));
+    await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
     expect(find.text('Bonjour'), findsOneWidget);
     expect(find.text('Quiz à la une'), findsOneWidget);
-    expect(find.text('Dart – Débutant'), findsWidgets);
-    expect(find.text('Vos quiz'), findsOneWidget);
-    expect(find.text('Tout voir'), findsOneWidget);
+    expect(find.text('Dart – Débutant'), findsOneWidget);
     expect(find.text('Code quiz'), findsOneWidget);
+    expect(find.text('Technologies'), findsOneWidget);
+    expect(find.text('Vos quiz'), findsNothing);
+    for (final technology in technologies) {
+      expect(find.text(technology), findsWidgets, reason: technology);
+    }
+    expect(find.text('3 quiz'), findsNWidgets(technologies.length));
     expect(find.text('Quiz IA'), findsOneWidget);
-    expect(find.text('Résultat'), findsOneWidget);
+    expect(find.text('Créer un quiz'), findsOneWidget);
 
-    await tester.tap(find.text('Résultat'));
+    await tester.tap(find.text('Python'));
     await tester.pumpAndSettle();
-    expect(find.text('Result route'), findsOneWidget);
+    expect(find.text('Technology Python'), findsOneWidget);
+  });
+
+  testWidgets('Home opens the profile and quiz creation', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+
+    await tester.tap(find.byTooltip('Mon profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile route'), findsOneWidget);
+    navigator.pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile route'), findsOneWidget);
+    navigator.pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Créer un quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create route'), findsOneWidget);
   });
 
   testWidgets('Home starts the featured quiz and opens play', (tester) async {

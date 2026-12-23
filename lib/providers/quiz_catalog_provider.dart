@@ -17,10 +17,12 @@ class QuizCatalogProvider extends ChangeNotifier {
     List<Question> seedQuestions = const [],
     List<Quiz> seedQuizzes = const [],
   }) : _questions = List.of(seedQuestions),
-       _quizzes = _sortNewestFirst(seedQuizzes);
+       _quizzes = _sortNewestFirst(seedQuizzes),
+       _builtInIds = {for (final quiz in seedQuizzes) quiz.id};
 
   final List<Question> _questions;
   final List<Quiz> _quizzes;
+  final Set<String> _builtInIds;
   final Random _random = Random();
   int _questionSequence = 0;
 
@@ -31,6 +33,20 @@ class QuizCatalogProvider extends ChangeNotifier {
   List<Quiz> get aiQuizzes => List.unmodifiable(
     _quizzes.where((quiz) => quiz.source == ContentSource.ai),
   );
+
+  /// Quizzes made by the user, by hand or with AI, newest first.
+  List<Quiz> get personalQuizzes => List.unmodifiable(
+    _quizzes.where((quiz) => !_builtInIds.contains(quiz.id)),
+  );
+
+  /// Quizzes shipped with the app for [language], easiest first.
+  List<Quiz> builtInQuizzesOf(String language) {
+    final result = [
+      for (final quiz in _quizzes)
+        if (_builtInIds.contains(quiz.id) && quiz.language == language) quiz,
+    ]..sort((a, b) => a.level.index.compareTo(b.level.index));
+    return List.unmodifiable(result);
+  }
 
   List<String> get languages {
     final distinct = <String>{

@@ -7,7 +7,10 @@ import '../models/level.dart';
 import '../providers/history_provider.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/qode_button.dart';
+import '../widgets/quiz_pill.dart';
 import '../widgets/score_summary.dart';
+import '../widgets/stacked_sheet.dart';
+import '../widgets/tech_logo.dart';
 
 /// N4. Score of a saved attempt, read from its snapshot (BR-03, BR-05, BR-08).
 class ResultScreen extends StatelessWidget {
@@ -42,33 +45,37 @@ class ResultScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Résultat')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          if (subtitle.isNotEmpty)
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: textTheme.titleMedium,
+          StackedSheet(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+            child: Column(
+              children: [
+                if (subtitle.isNotEmpty) ...[
+                  TechLogo(language: attempt.language, size: 64),
+                  const SizedBox(height: 8),
+                  QuizPill(subtitle, color: AppColors.accent),
+                ],
+                const SizedBox(height: 24),
+                ScoreSummary(
+                  score: attempt.score,
+                  total: attempt.total,
+                  percent: attempt.percent,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  _message(attempt.percent),
+                  textAlign: TextAlign.center,
+                  style: textTheme.headlineSmall,
+                ),
+              ],
             ),
-          const SizedBox(height: 24),
-          Center(
-            child: ScoreSummary(
-              score: attempt.score,
-              total: attempt.total,
-              percent: attempt.percent,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            _message(attempt.percent),
-            textAlign: TextAlign.center,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.12),
+              color: AppColors.softBlue,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(

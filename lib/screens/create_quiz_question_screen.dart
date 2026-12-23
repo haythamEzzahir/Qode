@@ -170,7 +170,7 @@ class _CreateQuizQuestionScreenState extends State<CreateQuizQuestionScreen> {
             const SizedBox(height: 16),
             Text(
               'Question ${_index + 1}',
-              style: const TextStyle(
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: CreateQuizColors.text,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,

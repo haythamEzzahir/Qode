@@ -10,6 +10,9 @@ import '../widgets/copy_text.dart';
 import '../widgets/create_quiz_theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/qode_button.dart';
+import '../widgets/quiz_pill.dart';
+import '../widgets/stacked_sheet.dart';
+import '../widgets/tech_logo.dart';
 
 class ShareQuizScreen extends StatelessWidget {
   const ShareQuizScreen({super.key, required this.quizId});
@@ -117,78 +120,65 @@ class _ShareCard extends StatelessWidget {
     return Stack(
       alignment: Alignment.topCenter,
       children: [
-        // Second sheet that sticks out under the card, as in Figma.
-        Positioned(
-          left: 16,
-          right: 16,
-          bottom: 0,
-          height: 40,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-        ),
-        Container(
-          margin: const EdgeInsets.only(top: 56, bottom: 10),
-          padding: const EdgeInsets.fromLTRB(20, 80, 20, 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  _Pill(quiz.language, color: CreateQuizColors.badge),
-                  _Pill(quiz.level.label, color: CreateQuizColors.text),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Text(
-                quiz.title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: CreateQuizColors.text,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
+        Padding(
+          padding: const EdgeInsets.only(top: 78),
+          child: StackedSheet(
+            padding: const EdgeInsets.fromLTRB(20, 86, 20, 16),
+            child: Column(
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    QuizPill(quiz.language, color: CreateQuizColors.badge),
+                    QuizPill(quiz.level.label),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              _CopyRow(
-                label: 'Code',
-                value: quiz.code,
-                tooltip: 'Copier le code',
-                onCopy:
-                    () => copyText(
-                      context,
-                      text: quiz.code,
-                      successMessage: 'Code copié.',
-                    ),
-              ),
-              _CopyRow(
-                label: 'Lien',
-                value: link,
-                tooltip: 'Copier le lien',
-                onCopy:
-                    () => copyText(
-                      context,
-                      text: link,
-                      successMessage: 'Lien copié.',
-                    ),
-              ),
-              const SizedBox(height: 28),
-              QodeButton(label: 'Partager le lien', onPressed: onShare),
-              const SizedBox(height: 4),
-              TextButton(
-                onPressed: onHome,
-                child: const Text('Retour à l’accueil'),
-              ),
-            ],
+                const SizedBox(height: 12),
+                TechLogo(language: quiz.language, size: 56),
+                const SizedBox(height: 8),
+                Text(
+                  quiz.title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: CreateQuizColors.text,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _CopyRow(
+                  label: 'Code',
+                  value: quiz.code,
+                  tooltip: 'Copier le code',
+                  onCopy:
+                      () => copyText(
+                        context,
+                        text: quiz.code,
+                        successMessage: 'Code copié.',
+                      ),
+                ),
+                _CopyRow(
+                  label: 'Lien',
+                  value: link,
+                  tooltip: 'Copier le lien',
+                  onCopy:
+                      () => copyText(
+                        context,
+                        text: link,
+                        successMessage: 'Lien copié.',
+                      ),
+                ),
+                const SizedBox(height: 28),
+                QodeButton(label: 'Partager le lien', onPressed: onShare),
+                const SizedBox(height: 4),
+                TextButton(
+                  onPressed: onHome,
+                  child: const Text('Retour à l’accueil'),
+                ),
+              ],
+            ),
           ),
         ),
         const _QuizBadge(),
@@ -204,26 +194,24 @@ class _QuizBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 150,
-      height: 124,
+      height: 140,
       child: Stack(
-        alignment: Alignment.center,
+        alignment: Alignment.topCenter,
         children: [
-          const Icon(Icons.shield, size: 124, color: Colors.black),
-          const Icon(Icons.shield, size: 102, color: CreateQuizColors.badge),
-          const Positioned(
-            top: 30,
-            child: Icon(Icons.star_rounded, size: 40, color: Colors.white),
+          Image.asset(
+            'assets/images/quiz_badge.png',
+            excludeFromSemantics: true,
           ),
           Positioned(
-            bottom: 28,
+            top: 88,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
               color: Colors.white,
               child: const Text(
                 'Quiz Qode',
                 style: TextStyle(
                   color: CreateQuizColors.badge,
-                  fontSize: 14,
+                  fontSize: 17,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -231,25 +219,6 @@ class _QuizBadge extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill(this.text, {required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: CreateQuizColors.pill,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(text, style: TextStyle(color: color, fontSize: 13)),
     );
   }
 }

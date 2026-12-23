@@ -45,7 +45,7 @@ class CorrectionScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Correction')),
       body: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         itemCount: questions.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) {

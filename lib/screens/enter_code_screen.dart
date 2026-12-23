@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_routes.dart';
-import '../widgets/qode_button.dart';
+import '../core/app_theme.dart';
 
 /// The user types a quiz code to join a quiz.
 class EnterCodeScreen extends StatefulWidget {
@@ -52,8 +52,6 @@ class _EnterCodeScreenState extends State<EnterCodeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Rejoindre un quiz')),
       body: SafeArea(
@@ -62,31 +60,55 @@ class _EnterCodeScreenState extends State<EnterCodeScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text('Entrez le code du quiz', style: textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                'Le code contient 6 caractères, par exemple DART26.',
-                style: textTheme.bodySmall,
-              ),
-              const SizedBox(height: 20),
-              // No maxLength here: it would cut a code pasted with spaces.
-              TextFormField(
-                controller: _codeController,
-                validator: _validateCode,
-                textCapitalization: TextCapitalization.characters,
-                autocorrect: false,
-                textInputAction: TextInputAction.search,
-                onFieldSubmitted: (_) => _search(),
-                decoration: const InputDecoration(
-                  labelText: 'Code du quiz',
-                  prefixIcon: Icon(Icons.key_outlined),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ),
-              const SizedBox(height: 20),
-              QodeButton(
-                label: 'Rechercher',
-                icon: Icons.search,
-                onPressed: _search,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Entrez le code du quiz',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.copyWith(color: AppColors.navy),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Le code contient 6 lettres ou chiffres',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 14),
+                    // No maxLength here: it would cut a code pasted with
+                    // spaces.
+                    TextFormField(
+                      controller: _codeController,
+                      validator: _validateCode,
+                      textCapitalization: TextCapitalization.characters,
+                      autocorrect: false,
+                      textInputAction: TextInputAction.search,
+                      onFieldSubmitted: (_) => _search(),
+                      decoration: const InputDecoration(
+                        hintText: 'Ex. : DART26',
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.icon(
+                        onPressed: _search,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          shape: const StadiumBorder(),
+                        ),
+                        icon: const Icon(Icons.search),
+                        label: const Text('Rechercher'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

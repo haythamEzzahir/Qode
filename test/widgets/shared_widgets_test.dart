@@ -1,12 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qode/core/app_theme.dart';
+import 'package:qode/data/technologies.dart';
 import 'package:qode/models/level.dart';
 import 'package:qode/models/quiz.dart';
 import 'package:qode/widgets/empty_state.dart';
 import 'package:qode/widgets/qode_bottom_bar.dart';
 import 'package:qode/widgets/qode_button.dart';
 import 'package:qode/widgets/quiz_card.dart';
+import 'package:qode/widgets/tech_logo.dart';
 
 Quiz _quiz() {
   return Quiz(
@@ -168,13 +172,32 @@ void main() {
       expect(find.text('Accueil'), findsOneWidget);
       expect(find.text('Quiz'), findsOneWidget);
       expect(find.text('Classement'), findsOneWidget);
+      expect(find.text('Profil'), findsOneWidget);
 
       await tester.tap(find.text('Quiz'));
       await tester.tap(find.text('Classement'));
+      await tester.tap(find.text('Profil'));
       await tester.tap(find.byTooltip('Créer un quiz'));
 
-      expect(selected, [1, 2]);
+      expect(selected, [1, 2, 3]);
       expect(createPressed, isTrue);
+    });
+  });
+
+  group('TechLogo', () {
+    test('every technology has a logo file', () {
+      for (final technology in technologies) {
+        final asset = TechLogo.assetOf(technology);
+        expect(asset, isNotNull, reason: technology);
+        expect(File(asset!).existsSync(), isTrue, reason: asset);
+      }
+    });
+
+    testWidgets('an unknown language gets a symbol', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: TechLogo(language: 'Kotlin')),
+      );
+      expect(find.byIcon(Icons.data_object_rounded), findsOneWidget);
     });
   });
 
