@@ -21,6 +21,7 @@ class HttpAiClient implements AiClient {
     required this.client,
     String? endpoint,
     String? model,
+    this.reasoningEffort,
     this.timeout = const Duration(seconds: 25),
   }) : assert(apiKey.isNotEmpty),
        endpoint = endpoint ?? _defaultEndpoint,
@@ -34,6 +35,10 @@ class HttpAiClient implements AiClient {
   final http.Client client;
   final String endpoint;
   final String model;
+
+  /// Optional `reasoning_effort` of the provider, for example `none` to get a
+  /// fast answer from a model that thinks by default. Not sent when null.
+  final String? reasoningEffort;
   final Duration timeout;
 
   @override
@@ -49,6 +54,7 @@ class HttpAiClient implements AiClient {
             },
             body: jsonEncode(<String, dynamic>{
               'model': model,
+              if (reasoningEffort != null) 'reasoning_effort': reasoningEffort,
               'messages': <Map<String, String>>[
                 <String, String>{'role': 'user', 'content': prompt},
               ],

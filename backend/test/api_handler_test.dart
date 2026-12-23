@@ -66,6 +66,56 @@ void main() {
     );
   });
 
+  test('returns the title and language of a prompt', () async {
+    ai.contents[0] = jsonEncode(<String, dynamic>{
+      ...jsonDecode(aiContent(5)) as Map<String, dynamic>,
+      'title': 'Les branches Git',
+      'language': 'Git',
+    });
+    final response = await post(<String, dynamic>{
+      'prompt': 'Les branches',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 200);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    expect(decoded['title'], 'Les branches Git');
+    expect(decoded['language'], 'Git');
+    expect(decoded['questions'], hasLength(5));
+  });
+
+  test('returns the question of the AI for an unclear prompt', () async {
+    ai.contents[0] =
+        '{"clarification":{"question":"Quel langage ?","suggestions":["Java"]}}';
+    final response = await post(<String, dynamic>{
+      'prompt': 'Les classes',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 200);
+    expect(jsonDecode(response.body), <String, dynamic>{
+      'clarification': <String, dynamic>{
+        'question': 'Quel langage ?',
+        'suggestions': <String>['Java'],
+      },
+    });
+  });
+
+  test('returns 400 when the prompt is not about programming', () async {
+    ai.contents[0] = '{"refused":true}';
+    final response = await post(<String, dynamic>{
+      'prompt': 'La coupe du monde de football',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 400);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    expect(decoded['error'], contains('programmation'));
+  });
+
   test('returns 405 for a wrong method', () async {
     final response = await client.get(baseUrl.resolve('/api/generate'));
 

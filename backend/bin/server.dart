@@ -20,6 +20,7 @@ Future<void> main() async {
     client: httpClient,
     endpoint: Platform.environment['AI_API_URL'],
     model: Platform.environment['AI_MODEL'],
+    reasoningEffort: Platform.environment['AI_REASONING_EFFORT'],
   );
   final handler = ApiHandler(
     generationService: GenerationService(aiClient: aiClient),

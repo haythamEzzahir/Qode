@@ -41,12 +41,10 @@ class ApiHandler {
         return;
       }
       final generationRequest = GenerationRequest.fromJson(decoded);
-      final questions = await generationService.generate(generationRequest);
-      await _respond(request.response, HttpStatus.ok, <String, dynamic>{
-        'questions': <Map<String, dynamic>>[
-          for (final question in questions) question.toJson(),
-        ],
-      });
+      final quiz = await generationService.generate(generationRequest);
+      await _respond(request.response, HttpStatus.ok, quiz.toJson());
+    } on ClarificationNeeded catch (clarification) {
+      await _respond(request.response, HttpStatus.ok, clarification.toJson());
     } on RequestValidationException catch (error) {
       await _respondSafely(
         request.response,
