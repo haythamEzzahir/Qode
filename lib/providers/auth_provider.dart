@@ -103,7 +103,7 @@ class AuthProvider extends ChangeNotifier {
     }
 
     final account = _LocalAccount(
-      id: 'user-${DateTime.now().microsecondsSinceEpoch}',
+      id: _newAccountId(),
       name: cleanName,
       email: cleanEmail,
       password: password,
@@ -234,6 +234,17 @@ class AuthProvider extends ChangeNotifier {
     if (!_initialized) {
       await initialize();
     }
+  }
+
+  String _newAccountId() {
+    final base = 'user-${DateTime.now().microsecondsSinceEpoch}';
+    var id = base;
+    var suffix = 0;
+    while (_accounts.any((account) => account.id == id)) {
+      suffix++;
+      id = '$base-$suffix';
+    }
+    return id;
   }
 
   _LocalAccount? _findAccount(String email) {

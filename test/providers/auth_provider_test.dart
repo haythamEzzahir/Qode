@@ -168,6 +168,23 @@ void main() {
       expect(notified, 1);
     });
 
+    test('gives a distinct id to each account', () async {
+      final auth = await _initialized(InMemoryAuthStorage());
+      await _registerSam(auth);
+      final firstId = auth.currentUser!.id;
+      await auth.logout();
+
+      final errors = await auth.register(
+        name: 'Lina',
+        email: 'lina@example.com',
+        password: 'secret1',
+        confirmPassword: 'secret1',
+      );
+
+      expect(errors, isEmpty);
+      expect(auth.currentUser!.id, isNot(firstId));
+    });
+
     test('reports every blank field', () async {
       final auth = await _initialized(InMemoryAuthStorage());
 
