@@ -46,7 +46,9 @@ class QuizSheetScaffold extends StatelessWidget {
                       child: Text(
                         title,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: Theme.of(
+                          context,
+                        ).textTheme.headlineSmall?.copyWith(
                           color: CreateQuizColors.title,
                           fontSize: 24,
                           fontWeight: FontWeight.w700,

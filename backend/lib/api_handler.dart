@@ -2,19 +2,23 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'ai_client.dart';
+import 'course_service.dart';
 import 'generation_service.dart';
 import 'request.dart';
 
 class ApiHandler {
-  ApiHandler({required this.generationService});
+  ApiHandler({required this.generationService, required this.courseService});
 
   static const String generatePath = '/api/generate';
+  static const String coursePath = '/api/course';
 
   final GenerationService generationService;
+  final CourseService courseService;
 
   Future<void> handle(HttpRequest request) async {
     try {
-      if (request.uri.path != generatePath) {
+      final path = request.uri.path;
+      if (path != generatePath && path != coursePath) {
         await _respond(request.response, HttpStatus.notFound, <String, dynamic>{
           'error': 'Route inconnue.',
         });
@@ -40,13 +44,18 @@ class ApiHandler {
         );
         return;
       }
+      if (path == coursePath) {
+        final course = await courseService.analyze(
+          CourseRequest.fromJson(decoded),
+        );
+        await _respond(request.response, HttpStatus.ok, course.toJson());
+        return;
+      }
       final generationRequest = GenerationRequest.fromJson(decoded);
-      final questions = await generationService.generate(generationRequest);
-      await _respond(request.response, HttpStatus.ok, <String, dynamic>{
-        'questions': <Map<String, dynamic>>[
-          for (final question in questions) question.toJson(),
-        ],
-      });
+      final quiz = await generationService.generate(generationRequest);
+      await _respond(request.response, HttpStatus.ok, quiz.toJson());
+    } on ClarificationNeeded catch (clarification) {
+      await _respond(request.response, HttpStatus.ok, clarification.toJson());
     } on RequestValidationException catch (error) {
       await _respondSafely(
         request.response,

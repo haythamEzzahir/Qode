@@ -103,7 +103,7 @@ class AuthProvider extends ChangeNotifier {
     }
 
     final account = _LocalAccount(
-      id: 'user-${DateTime.now().microsecondsSinceEpoch}',
+      id: _newAccountId(),
       name: cleanName,
       email: cleanEmail,
       password: password,
@@ -160,6 +160,65 @@ class AuthProvider extends ChangeNotifier {
     return {};
   }
 
+  /// {} = name and email of the current user saved. Otherwise field errors,
+  /// with the same rules as [register] (BR-09). Nothing changes on error.
+  Future<Map<AuthField, String>> updateProfile({
+    required String name,
+    required String email,
+  }) async {
+    final cleanName = name.trim();
+    final cleanEmail = email.trim().toLowerCase();
+    final index = _accounts.indexWhere((a) => a.id == _currentUser?.id);
+    if (index == -1) {
+      return {AuthField.email: 'Connectez-vous pour modifier votre profil.'};
+    }
+    final previous = _accounts[index];
+
+    final errors = <AuthField, String>{};
+    final nameError = _validateName(cleanName);
+    if (nameError != null) {
+      errors[AuthField.name] = nameError;
+    }
+    final emailError = _validateEmail(cleanEmail);
+    final sameEmail = _findAccount(cleanEmail);
+    if (emailError != null) {
+      errors[AuthField.email] = emailError;
+    } else if (sameEmail != null && sameEmail.id != previous.id) {
+      errors[AuthField.email] = 'Un compte existe déjà avec cet email.';
+    }
+    if (errors.isNotEmpty) {
+      return errors;
+    }
+
+    final updated = _LocalAccount(
+      id: previous.id,
+      name: cleanName,
+      email: cleanEmail,
+      password: previous.password,
+    );
+    _accounts[index] = updated;
+    try {
+      await _storage.write(AuthStorageKeys.accounts, _encodeAccounts());
+      await _storage.write(AuthStorageKeys.sessionEmail, updated.email);
+    } catch (_) {
+      _accounts[index] = previous;
+      try {
+        // The accounts may be saved without the session: put them back.
+        await _storage.write(AuthStorageKeys.accounts, _encodeAccounts());
+      } catch (_) {
+        // Storage is not available at all, so nothing was saved.
+      }
+      return {
+        AuthField.email:
+            'Impossible d’enregistrer le profil sur cet appareil. Réessayez.',
+      };
+    }
+
+    _currentUser = updated.toUserAccount();
+    notifyListeners();
+    return {};
+  }
+
   /// Clears the session only; accounts and the onboarding flag stay.
   Future<void> logout() async {
     _currentUser = null;
@@ -175,6 +234,17 @@ class AuthProvider extends ChangeNotifier {
     if (!_initialized) {
       await initialize();
     }
+  }
+
+  String _newAccountId() {
+    final base = 'user-${DateTime.now().microsecondsSinceEpoch}';
+    var id = base;
+    var suffix = 0;
+    while (_accounts.any((account) => account.id == id)) {
+      suffix++;
+      id = '$base-$suffix';
+    }
+    return id;
   }
 
   _LocalAccount? _findAccount(String email) {

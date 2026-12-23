@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:qode_backend/ai_client.dart';
 import 'package:qode_backend/api_handler.dart';
+import 'package:qode_backend/course_service.dart';
 import 'package:qode_backend/generation_service.dart';
 import 'package:test/test.dart';
 
@@ -26,6 +27,7 @@ void main() {
     ai = FakeAiClient(<String>[aiContent(5), aiContent(5)]);
     final handler = ApiHandler(
       generationService: GenerationService(aiClient: ai),
+      courseService: CourseService(aiClient: ai),
     );
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
@@ -64,6 +66,81 @@ void main() {
       questions.first as Map<String, dynamic>,
       containsPair('correctIndex', 0),
     );
+  });
+
+  test('returns the title and language of a prompt', () async {
+    ai.contents[0] = jsonEncode(<String, dynamic>{
+      ...jsonDecode(aiContent(5)) as Map<String, dynamic>,
+      'title': 'Les branches Git',
+      'language': 'Git',
+    });
+    final response = await post(<String, dynamic>{
+      'prompt': 'Les branches',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 200);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    expect(decoded['title'], 'Les branches Git');
+    expect(decoded['language'], 'Git');
+    expect(decoded['questions'], hasLength(5));
+  });
+
+  test('returns the question of the AI for an unclear prompt', () async {
+    ai.contents[0] =
+        '{"clarification":{"question":"Quel langage ?","suggestions":["Java"]}}';
+    final response = await post(<String, dynamic>{
+      'prompt': 'Les classes',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 200);
+    expect(jsonDecode(response.body), <String, dynamic>{
+      'clarification': <String, dynamic>{
+        'question': 'Quel langage ?',
+        'suggestions': <String>['Java'],
+      },
+    });
+  });
+
+  test('returns 400 when the prompt is not about programming', () async {
+    ai.contents[0] = '{"refused":true}';
+    final response = await post(<String, dynamic>{
+      'prompt': 'La coupe du monde de football',
+      'level': 'beginner',
+      'count': 5,
+    });
+
+    expect(response.statusCode, 400);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    expect(decoded['error'], contains('programmation'));
+  });
+
+  test('splits a course into parts', () async {
+    final analysis = <String, dynamic>{
+      'title': 'Réseaux',
+      'subject': 'Réseaux',
+      'parts': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'title': 'Le modèle OSI',
+          'summary': 'Les sept couches.',
+          'startPage': 1,
+          'endPage': 1,
+        },
+      ],
+    };
+    ai.contents[0] = jsonEncode(analysis);
+    final response = await client.post(
+      baseUrl.resolve('/api/course'),
+      body: jsonEncode(<String, dynamic>{
+        'pages': <String>['Les couches du modèle OSI. ' * 10],
+      }),
+    );
+
+    expect(response.statusCode, 200);
+    expect(jsonDecode(response.body), analysis);
   });
 
   test('returns 405 for a wrong method', () async {
@@ -125,6 +202,7 @@ void main() {
     );
     final handler = ApiHandler(
       generationService: GenerationService(aiClient: _FailingAiClient()),
+      courseService: CourseService(aiClient: _FailingAiClient()),
     );
     failingServer.listen((request) async {
       await handler.handle(request);

@@ -168,6 +168,23 @@ void main() {
       expect(notified, 1);
     });
 
+    test('gives a distinct id to each account', () async {
+      final auth = await _initialized(InMemoryAuthStorage());
+      await _registerSam(auth);
+      final firstId = auth.currentUser!.id;
+      await auth.logout();
+
+      final errors = await auth.register(
+        name: 'Lina',
+        email: 'lina@example.com',
+        password: 'secret1',
+        confirmPassword: 'secret1',
+      );
+
+      expect(errors, isEmpty);
+      expect(auth.currentUser!.id, isNot(firstId));
+    });
+
     test('reports every blank field', () async {
       final auth = await _initialized(InMemoryAuthStorage());
 
@@ -434,4 +451,102 @@ void main() {
 
     expect(auth.currentUser?.toJson().keys, ['id', 'name', 'email']);
   });
+
+  group('updateProfile', () {
+    test('saves name and email, and keeps the session and password', () async {
+      final storage = InMemoryAuthStorage();
+      final auth = await _initialized(storage);
+      await _registerSam(auth);
+      final id = auth.currentUser!.id;
+
+      final errors = await auth.updateProfile(
+        name: '  Samira ',
+        email: ' Samira@Example.com ',
+      );
+
+      expect(errors, isEmpty);
+      expect(auth.currentUser!.name, 'Samira');
+      expect(auth.currentUser!.email, 'samira@example.com');
+      expect(auth.currentUser!.id, id);
+
+      final restarted = await _initialized(storage);
+      expect(restarted.currentUser?.name, 'Samira');
+      await restarted.logout();
+      expect(
+        await restarted.login(email: 'sam@example.com', password: 'secret1'),
+        isNotEmpty,
+      );
+      expect(
+        await restarted.login(email: 'samira@example.com', password: 'secret1'),
+        isEmpty,
+      );
+    });
+
+    test('accepts a new name with the same email', () async {
+      final auth = await _initialized(InMemoryAuthStorage());
+      await _registerSam(auth);
+      expect(
+        await auth.updateProfile(name: 'Lina', email: 'SAM@example.com'),
+        isEmpty,
+      );
+      expect(auth.currentUser!.name, 'Lina');
+    });
+
+    test('refuses invalid values and the email of another account', () async {
+      final auth = await _initialized(InMemoryAuthStorage());
+      await auth.register(
+        name: 'Lina',
+        email: 'lina@example.com',
+        password: 'secret1',
+        confirmPassword: 'secret1',
+      );
+      await _registerSam(auth);
+
+      final invalid = await auth.updateProfile(name: ' ', email: 'sam');
+      expect(invalid.keys, {AuthField.name, AuthField.email});
+      final taken = await auth.updateProfile(
+        name: 'Sam',
+        email: 'Lina@example.com',
+      );
+      expect(taken.keys, {AuthField.email});
+      expect(auth.currentUser!.email, 'sam@example.com');
+    });
+
+    test('refuses when nobody is logged in', () async {
+      final auth = await _initialized(InMemoryAuthStorage());
+      expect(
+        await auth.updateProfile(name: 'Sam', email: 'sam@example.com'),
+        isNotEmpty,
+      );
+    });
+
+    test('changes nothing when the session cannot be saved', () async {
+      final storage = _SessionFailingStorage();
+      final auth = await _initialized(storage);
+      await _registerSam(auth);
+      storage.failSession = true;
+
+      final errors = await auth.updateProfile(
+        name: 'Samira',
+        email: 'samira@example.com',
+      );
+
+      expect(errors.keys, {AuthField.email});
+      expect(auth.currentUser!.email, 'sam@example.com');
+      final restarted = await _initialized(storage);
+      expect(restarted.currentUser?.email, 'sam@example.com');
+    });
+  });
+}
+
+class _SessionFailingStorage extends InMemoryAuthStorage {
+  bool failSession = false;
+
+  @override
+  Future<void> write(String key, String value) {
+    if (failSession && key == AuthStorageKeys.sessionEmail) {
+      throw Exception('write failed');
+    }
+    return super.write(key, value);
+  }
 }

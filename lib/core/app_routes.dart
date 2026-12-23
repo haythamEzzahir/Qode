@@ -15,11 +15,15 @@ class AppRoutes {
   static const String result = '/result';
   static const String correction = '/correction';
   static const String history = '/history';
-  static const String aiLanguage = '/ai';
-  static const String aiLevel = '/ai/level';
+  static const String aiQuiz = '/ai';
+  static const String courses = '/courses';
+  static const String course = '/course';
   static const String aiGenerating = '/ai/generating';
   static const String manageQuestions = '/manage-questions';
   static const String questionForm = '/questions/form';
+  static const String technology = '/technology';
+  static const String profile = '/profile';
+  static const String editProfile = '/profile/edit';
 }
 
 class QuestionFormArgs {

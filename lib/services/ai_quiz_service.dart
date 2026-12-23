@@ -17,6 +17,31 @@ class AiQuizException implements Exception {
   String toString() => message;
 }
 
+/// The request is unclear: the user must answer [question] first.
+class AiClarification implements Exception {
+  const AiClarification(this.question, [this.suggestions = const []]);
+
+  final String question;
+
+  /// Short possible answers. Can be empty.
+  final List<String> suggestions;
+}
+
+/// One part of a course: its title and its text.
+typedef CourseExcerpt = ({String title, String text});
+
+/// A question of the AI and the user's answer.
+typedef AiAnswer = ({String question, String answer});
+
+/// What the AI returns. [title] is null when the AI did not write one.
+class AiQuizResult {
+  AiQuizResult({required List<Question> questions, this.title})
+    : questions = List.unmodifiable(questions);
+
+  final String? title;
+  final List<Question> questions;
+}
+
 class AiQuizService {
   AiQuizService({
     required this.baseUrl,
@@ -25,19 +50,44 @@ class AiQuizService {
   });
 
   static const List<int> allowedCounts = [5, 10, 15, 20];
+  static const int maxPromptLength = 500;
+  static const int maxAnswerLength = 300;
+
+  /// For the text of all the course parts together.
+  static const int maxCourseTextLength = 60000;
+
+  /// Language of a prompt for which the AI did not name a technology.
+  static const String defaultLanguage = 'Programmation';
 
   final Uri baseUrl;
   final http.Client? client;
   final Duration timeout;
 
-  Future<List<Question>> generate({
-    required String language,
+  /// Needs a [language], a [prompt] in the user's own words, or both.
+  ///
+  /// With [courseParts], the quiz is about this course only.
+  ///
+  /// Throws an [AiClarification] when the AI needs an answer first. Then call
+  /// it again with the answer added to [answers].
+  Future<AiQuizResult> generate({
     required Level level,
     required int count,
+    String? language,
+    String prompt = '',
+    List<AiAnswer> answers = const [],
+    List<CourseExcerpt> courseParts = const [],
   }) async {
-    final trimmedLanguage = language.trim();
-    if (trimmedLanguage.isEmpty) {
-      throw const AiQuizException('Le langage est obligatoire.');
+    final trimmedLanguage = language?.trim() ?? '';
+    final trimmedPrompt = prompt.trim();
+    if (trimmedLanguage.isEmpty && trimmedPrompt.isEmpty) {
+      throw const AiQuizException(
+        'Décrivez votre quiz ou choisissez un langage.',
+      );
+    }
+    if (trimmedPrompt.length > maxPromptLength) {
+      throw const AiQuizException(
+        'La demande est trop longue ($maxPromptLength caractères max).',
+      );
     }
     if (trimmedLanguage.length > 30) {
       throw const AiQuizException(
@@ -59,7 +109,18 @@ class AiQuizService {
               'Accept': 'application/json',
             },
             body: jsonEncode(<String, dynamic>{
-              'language': trimmedLanguage,
+              if (trimmedLanguage.isNotEmpty) 'language': trimmedLanguage,
+              if (trimmedPrompt.isNotEmpty) 'prompt': trimmedPrompt,
+              if (answers.isNotEmpty)
+                'clarifications': [
+                  for (final (:question, :answer) in answers)
+                    {'question': question, 'answer': answer.trim()},
+                ],
+              if (courseParts.isNotEmpty)
+                'courseParts': [
+                  for (final (:title, :text) in courseParts)
+                    {'title': title, 'text': text},
+                ],
               'level': level.apiValue,
               'count': count,
             }),
@@ -70,13 +131,15 @@ class AiQuizService {
         throw AiQuizException(_errorMessage(response));
       }
 
-      return _parseQuestions(
+      return _parse(
         response.body,
         count: count,
         language: trimmedLanguage,
         level: level,
       );
     } on AiQuizException {
+      rethrow;
+    } on AiClarification {
       rethrow;
     } on TimeoutException {
       throw const AiQuizException('La génération IA a expiré. Réessayez.');
@@ -97,7 +160,7 @@ class AiQuizService {
     return baseUrl.replace(path: '$basePath/api/generate');
   }
 
-  List<Question> _parseQuestions(
+  AiQuizResult _parse(
     String body, {
     required int count,
     required String language,
@@ -107,6 +170,17 @@ class AiQuizService {
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('Invalid AI response');
     }
+    if (decoded['clarification'] case final Map<String, dynamic> json) {
+      final question = _text(json['question'], 300);
+      if (question == null) {
+        throw const FormatException('Invalid clarification');
+      }
+      throw AiClarification(question, [
+        if (json['suggestions'] case final List<dynamic> suggestions)
+          for (final suggestion in suggestions)
+            if (_text(suggestion, 80) case final text?) text,
+      ]);
+    }
     final rawQuestions = decoded['questions'];
     if (rawQuestions is! List || rawQuestions.length != count) {
       throw const AiQuizException(
@@ -114,6 +188,10 @@ class AiQuizService {
       );
     }
 
+    final quizLanguage =
+        language.isNotEmpty
+            ? language
+            : _text(decoded['language'], 30) ?? defaultLanguage;
     final prefix = DateTime.now().microsecondsSinceEpoch;
     final questions = <Question>[];
     for (var index = 0; index < rawQuestions.length; index++) {
@@ -124,7 +202,7 @@ class AiQuizService {
       final question = Question.fromJson(
         item,
         id: 'ai-$prefix-$index',
-        language: language,
+        language: quizLanguage,
         level: level,
         source: ContentSource.ai,
       );
@@ -133,7 +211,16 @@ class AiQuizService {
       }
       questions.add(question);
     }
-    return List<Question>.unmodifiable(questions);
+    return AiQuizResult(
+      questions: questions,
+      title: _text(decoded['title'], 100),
+    );
+  }
+
+  static String? _text(Object? value, int maxLength) {
+    if (value is! String) return null;
+    final text = value.trim();
+    return text.isEmpty || text.length > maxLength ? null : text;
   }
 
   String _errorMessage(http.Response response) {

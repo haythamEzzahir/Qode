@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_routes.dart';
-import '../models/content_source.dart';
-import '../models/quiz.dart';
-import '../models/quiz_attempt.dart';
+import '../core/app_theme.dart';
+import '../core/start_quiz.dart';
+import '../data/technologies.dart';
 import '../providers/auth_provider.dart';
-import '../providers/history_provider.dart';
+import '../providers/course_provider.dart';
 import '../providers/quiz_catalog_provider.dart';
-import '../providers/quiz_session_provider.dart';
+import '../widgets/action_tile.dart';
+import '../widgets/course_card.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/featured_quiz_card.dart';
+import '../widgets/initials_avatar.dart';
+import '../widgets/main_tabs_bar.dart';
 import '../widgets/qode_bottom_bar.dart';
-import '../widgets/qode_button.dart';
-import '../widgets/quiz_card.dart';
+import '../widgets/technology_grid.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,199 +24,305 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final catalog = context.watch<QuizCatalogProvider>();
-    final history = context.watch<HistoryProvider>();
-    final quizzes = catalog.quizzes;
+    final courses = context.watch<CourseProvider>().courses;
     final featured = catalog.featuredQuiz;
-    final name = auth.currentUser?.name.trim();
-    final greeting =
-        name == null || name.isEmpty ? 'Bonjour' : 'Bonjour, $name';
+    final name = auth.currentUser?.name.trim() ?? '';
+    final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(greeting),
-        actions: [
-          IconButton(
-            tooltip: 'Historique',
-            icon: const Icon(Icons.history),
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.history),
-          ),
-          IconButton(
-            tooltip: 'Se déconnecter',
-            icon: const Icon(Icons.logout),
-            onPressed: () => _logout(context),
-          ),
-        ],
-      ),
-      bottomNavigationBar: QodeBottomBar(
-        currentIndex: 0,
-        onTabSelected: (index) {
-          if (index == 1) {
-            Navigator.of(context).pushNamed(AppRoutes.yourQuizzes);
-          } else if (index == 2) {
-            Navigator.of(context).pushNamed(AppRoutes.leaderboard);
-          }
-        },
-        onCreatePressed: () => _openCreateSheet(context),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      extendBody: true,
+      bottomNavigationBar: const MainTabsBar(currentIndex: 0),
+      body: Column(
         children: [
-          Text('Quiz à la une', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 10),
-          if (featured == null)
-            const EmptyState(
-              message: 'Aucun quiz disponible pour le moment.',
-              icon: Icons.quiz_outlined,
-            )
-          else
-            QuizCard(
-              quiz: featured,
-              questionCount: catalog.questionCountOf(featured.id),
-              badge: featured.source.label,
-              onTap: () => _startQuiz(context, featured),
-            ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Vos quiz',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              TextButton(
-                onPressed:
-                    () =>
-                        Navigator.of(context).pushNamed(AppRoutes.yourQuizzes),
-                child: const Text('Tout voir'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (quizzes.isEmpty)
-            const EmptyState(
-              message: 'Aucun quiz pour le moment.',
-              icon: Icons.quiz_outlined,
-            )
-          else
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: quizzes.length,
-              itemBuilder: (context, index) {
-                final quiz = quizzes[index];
-                final attempt = _latestAttemptFor(history, quiz.id);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+          // Keeps the page white behind the status bar while scrolling.
+          Container(height: topInset, color: AppColors.surface),
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Stack(
                     children: [
-                      QuizCard(
-                        quiz: quiz,
-                        questionCount: catalog.questionCountOf(quiz.id),
-                        badge: quiz.source.label,
-                        onTap: () => _startQuiz(context, quiz),
-                      ),
-                      if (attempt != null) ...[
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: QodeButton(
-                            label: 'Résultat',
-                            icon: Icons.emoji_events_outlined,
-                            outlined: true,
-                            expanded: false,
-                            onPressed:
-                                () => Navigator.of(context).pushNamed(
-                                  AppRoutes.result,
-                                  arguments: attempt.id,
-                                ),
+                      // White area that ends behind the featured quiz.
+                      const Positioned.fill(
+                        bottom: 180,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.vertical(
+                              bottom: Radius.circular(32),
+                            ),
                           ),
                         ),
-                      ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _Greeting(name: name),
+                            const SizedBox(height: 28),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Quiz à la une',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineSmall?.copyWith(
+                                      color: Colors.black,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                FilledButton.icon(
+                                  onPressed:
+                                      () => Navigator.of(
+                                        context,
+                                      ).pushNamed(AppRoutes.join),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.primary,
+                                    minimumSize: const Size(64, 40),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    shape: const StadiumBorder(),
+                                    textStyle: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.add_circle, size: 22),
+                                  label: const Text('Code quiz'),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            if (featured == null)
+                              const EmptyState(
+                                message:
+                                    'Aucun quiz disponible pour le moment.',
+                                icon: Icons.quiz_outlined,
+                              )
+                            else
+                              _CardStack(
+                                child: FeaturedQuizCard(
+                                  quiz: featured,
+                                  questionCount: catalog.questionCountOf(
+                                    featured.id,
+                                  ),
+                                  onStart: () => startQuiz(context, featured),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                );
-              },
+                ),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Container(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      16,
+                      20,
+                      QodeBottomBar.bottomSpace(context),
+                    ),
+                    decoration: const BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(32),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Technologies',
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(color: AppColors.navy, fontSize: 24),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Choisissez un langage et testez votre niveau',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 16),
+                        TechnologyGrid(
+                          technologies: technologies,
+                          quizCountOf:
+                              (technology) =>
+                                  catalog.builtInQuizzesOf(technology).length,
+                          onSelected:
+                              (technology) => Navigator.of(context).pushNamed(
+                                AppRoutes.technology,
+                                arguments: technology,
+                              ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Mes cours',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(color: AppColors.navy),
+                        ),
+                        const SizedBox(height: 12),
+                        for (final course in courses.take(3)) ...[
+                          CourseCard(
+                            course: course,
+                            color: AppColors.surfaceMuted,
+                            onTap:
+                                () => Navigator.of(context).pushNamed(
+                                  AppRoutes.course,
+                                  arguments: course.id,
+                                ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        ActionTile(
+                          icon: Icons.upload_file_rounded,
+                          title:
+                              courses.isEmpty
+                                  ? 'Importer un cours'
+                                  : 'Tous mes cours',
+                          subtitle:
+                              courses.isEmpty
+                                  ? 'Un PDF devient un quiz par partie'
+                                  : 'Importer un autre PDF',
+                          color: AppColors.softBlue,
+                          onTap:
+                              () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.courses),
+                        ),
+                        const SizedBox(height: 28),
+                        Text(
+                          'Quiz personnalisé',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(color: AppColors.navy),
+                        ),
+                        const SizedBox(height: 12),
+                        ActionTile(
+                          icon: Icons.auto_awesome_rounded,
+                          title: 'Quiz IA',
+                          subtitle: 'Générer un quiz avec l’IA',
+                          color: AppColors.softBlue,
+                          onTap:
+                              () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.aiQuiz),
+                        ),
+                        const SizedBox(height: 12),
+                        ActionTile(
+                          icon: Icons.edit_rounded,
+                          title: 'Créer un quiz',
+                          subtitle: 'Ajouter vos propres questions',
+                          color: AppColors.softPink,
+                          onTap:
+                              () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.create),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: QodeButton(
-                  label: 'Code quiz',
-                  icon: Icons.key_outlined,
-                  outlined: true,
-                  onPressed:
-                      () => Navigator.of(context).pushNamed(AppRoutes.join),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: QodeButton(
-                  label: 'Quiz IA',
-                  icon: Icons.auto_awesome_outlined,
-                  onPressed:
-                      () =>
-                          Navigator.of(context).pushNamed(AppRoutes.aiLanguage),
-                ),
-              ),
-            ],
           ),
         ],
       ),
     );
   }
+}
 
-  QuizAttempt? _latestAttemptFor(HistoryProvider history, String quizId) {
-    for (final attempt in history.attempts) {
-      if (attempt.quizId == quizId) {
-        return attempt;
-      }
-    }
-    return null;
-  }
+/// "Bonjour" line and the avatar, which opens the profile.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.name});
 
-  void _startQuiz(BuildContext context, Quiz quiz) {
-    final catalog = context.read<QuizCatalogProvider>();
-    final questions = catalog.questionsOfQuiz(quiz.id);
-    if (questions.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ce quiz ne contient aucune question.')),
-      );
-      return;
-    }
-    context.read<QuizSessionProvider>().start(
-      quizId: quiz.id,
-      quizTitle: quiz.title,
-      questions: questions,
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(
+                    Icons.wb_sunny_outlined,
+                    size: 20,
+                    color: AppColors.button,
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'Bonjour',
+                    style: TextStyle(
+                      color: AppColors.button,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                name.isEmpty ? 'Prêt à jouer ?' : name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        IconButton(
+          tooltip: 'Mon profil',
+          padding: EdgeInsets.zero,
+          onPressed: () => Navigator.of(context).pushNamed(AppRoutes.profile),
+          icon: InitialsAvatar(
+            name: name,
+            size: 56,
+            background: const Color(0xFFF2B1AF),
+          ),
+        ),
+      ],
     );
-    Navigator.of(context).pushNamed(AppRoutes.play);
   }
+}
 
-  Future<void> _logout(BuildContext context) async {
-    await context.read<AuthProvider>().logout();
-    if (!context.mounted) {
-      return;
-    }
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
-  }
+/// Red and blue cards that stick out behind the featured quiz.
+class _CardStack extends StatelessWidget {
+  const _CardStack({required this.child});
 
-  Future<void> _openCreateSheet(BuildContext context) {
-    return showCreateQuizSheet(
-      context,
-      onCreateQuiz: () {
-        if (context.mounted) {
-          Navigator.of(context).pushNamed(AppRoutes.create);
-        }
-      },
-      onAiQuiz: () {
-        if (context.mounted) {
-          Navigator.of(context).pushNamed(AppRoutes.aiLanguage);
-        }
-      },
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget layer(Color color, double top) => Positioned(
+      top: top,
+      left: 0,
+      right: 0,
+      height: 80,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+    );
+
+    return Stack(
+      children: [
+        layer(AppColors.accent, 0),
+        layer(AppColors.primary, 24),
+        Padding(padding: const EdgeInsets.only(top: 48), child: child),
+      ],
     );
   }
 }
