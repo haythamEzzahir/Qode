@@ -56,6 +56,7 @@ Request:
 - `language`: max 30 characters. Optional when `prompt` is present.
 - `prompt`: optional, max 500 characters. What the user wants in the quiz, in their own words.
 - `clarifications`: optional, max 2 items `{ "question": "...", "answer": "..." }` (max 300 characters each). The questions already asked by the AI, with the user's answers.
+- `courseParts`: optional, max 20 items `{ "title": "...", "text": "..." }`, max 60,000 characters of text together. The quiz is then about this course only, on any subject, and `language` is optional.
 - `level`: `beginner`, `intermediate` or `advanced`.
 - `count`: `5`, `10`, `15` or `20`.
 
@@ -90,6 +91,29 @@ When a `prompt` is not clear enough, the response (200) has no `questions` but a
 Send the same request again with the answer in `clarifications`. After 2 answers the AI no longer asks and generates the quiz.
 
 Every question has exactly 4 distinct non-empty options (max 120 characters), a `correctIndex` from 0 to 3, a statement (max 300 characters) and an explanation (max 500 characters). The response length must equal `count`. The Flutter client adds ids, language, level and `source = ai`.
+
+`POST /api/course` — splits a course into parts.
+
+Request: `{ "pages": ["text of page 1", "text of page 2"] }`, max 400 pages and 120,000 characters.
+
+Success (200), where pages start at 1 and `endPage` is included:
+
+```json
+{
+  "title": "Les réseaux informatiques",
+  "subject": "Réseaux",
+  "parts": [
+    {
+      "title": "Le modèle OSI",
+      "summary": "Les sept couches et leur rôle.",
+      "startPage": 2,
+      "endPage": 5
+    }
+  ]
+}
+```
+
+A document that is not a course, such as an invoice, returns 400.
 
 Errors are JSON `{"error": "<message in French>"}`: 400 invalid request, 404 unknown route, 405 wrong method (with `Allow: POST`), 502 provider failure or invalid AI output (after one retry), 500 internal error.
 

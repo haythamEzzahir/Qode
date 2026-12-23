@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:qode_backend/ai_client.dart';
 import 'package:qode_backend/api_handler.dart';
+import 'package:qode_backend/course_service.dart';
 import 'package:qode_backend/generation_service.dart';
 
 Future<void> main() async {
@@ -24,6 +25,7 @@ Future<void> main() async {
   );
   final handler = ApiHandler(
     generationService: GenerationService(aiClient: aiClient),
+    courseService: CourseService(aiClient: aiClient),
   );
 
   final server = await HttpServer.bind(InternetAddress.anyIPv4, port);

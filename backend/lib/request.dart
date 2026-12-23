@@ -11,6 +11,9 @@ class RequestValidationException implements Exception {
 /// A question the AI asked about an unclear prompt, and the user's answer.
 typedef Clarification = ({String question, String answer});
 
+/// One part of a course: its title and its text.
+typedef CoursePart = ({String title, String text});
+
 class GenerationRequest {
   const GenerationRequest({
     required this.level,
@@ -18,6 +21,7 @@ class GenerationRequest {
     this.language,
     this.prompt,
     this.clarifications = const <Clarification>[],
+    this.courseParts = const <CoursePart>[],
   });
 
   static const int maxPromptLength = 500;
@@ -25,6 +29,12 @@ class GenerationRequest {
   /// After this many answers, the AI must generate the quiz.
   static const int maxClarifications = 2;
   static const int maxClarificationLength = 300;
+
+  static const int maxCourseParts = 20;
+  static const int maxPartTitleLength = 100;
+
+  /// For the text of all the course parts together.
+  static const int maxCourseTextLength = 60000;
 
   static const Set<String> allowedLevels = <String>{
     'beginner',
@@ -39,6 +49,9 @@ class GenerationRequest {
   /// What the user wants in the quiz, in their own words, or null.
   final String? prompt;
   final List<Clarification> clarifications;
+
+  /// When present, the quiz is about this course and nothing else.
+  final List<CoursePart> courseParts;
   final String level;
   final int count;
 
@@ -52,7 +65,8 @@ class GenerationRequest {
     }
 
     final language = _optionalText(json['language'], 'language');
-    if (language == null && prompt == null) {
+    final courseParts = _courseParts(json['courseParts']);
+    if (language == null && prompt == null && courseParts.isEmpty) {
       throw const RequestValidationException(
         'language',
         'Le langage est obligatoire.',
@@ -85,9 +99,32 @@ class GenerationRequest {
       language: language,
       prompt: prompt,
       clarifications: _clarifications(json['clarifications']),
+      courseParts: courseParts,
       level: rawLevel,
       count: rawCount,
     );
+  }
+
+  static List<CoursePart> _courseParts(Object? value) {
+    const invalid = RequestValidationException(
+      'courseParts',
+      'Les parties du cours sont invalides.',
+    );
+    if (value == null) return const <CoursePart>[];
+    if (value is! List || value.length > maxCourseParts) throw invalid;
+    final parts = <CoursePart>[
+      for (final item in value)
+        if (item case {'title': final String title, 'text': final String text}
+            when title.trim().isNotEmpty &&
+                title.length <= maxPartTitleLength &&
+                text.trim().isNotEmpty)
+          (title: title.trim(), text: text.trim())
+        else
+          throw invalid,
+    ];
+    final length = parts.fold(0, (sum, part) => sum + part.text.length);
+    if (length > maxCourseTextLength) throw invalid;
+    return parts;
   }
 
   static List<Clarification> _clarifications(Object? value) {
