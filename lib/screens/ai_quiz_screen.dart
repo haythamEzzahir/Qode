@@ -8,12 +8,11 @@ import '../core/app_theme.dart';
 import '../core/start_quiz.dart';
 import '../data/technologies.dart';
 import '../models/content_source.dart';
-import '../models/level.dart';
 import '../providers/ai_quiz_provider.dart';
 import '../providers/quiz_catalog_provider.dart';
 import '../services/ai_quiz_service.dart';
+import '../widgets/ai_quiz_options.dart';
 import '../widgets/empty_state.dart';
-import '../widgets/level_chip.dart';
 import '../widgets/qode_app_bar.dart';
 import '../widgets/qode_button.dart';
 import '../widgets/quiz_card.dart';
@@ -155,30 +154,8 @@ class _AiQuizScreenState extends State<AiQuizScreen> {
                   ),
               ],
             ),
-            title('Niveau'),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final level in Level.values)
-                  LevelChip(
-                    level: level,
-                    selected: level == ai.level,
-                    onTap: () => ai.selectLevel(level),
-                  ),
-              ],
-            ),
-            title('Nombre de questions'),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final count in AiQuizProvider.countOptions)
-                  ChoiceChip(
-                    label: Text('$count'),
-                    selected: count == ai.count,
-                    onSelected: (_) => ai.setCount(count),
-                  ),
-              ],
-            ),
+            const SizedBox(height: 24),
+            const AiQuizOptions(),
             const SizedBox(height: 24),
             QodeButton(
               label: 'Générer mon quiz',

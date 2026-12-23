@@ -15,6 +15,7 @@ Programming quiz app built with Flutter. Join a quiz by code or create one, answ
 - Play: one question at a time, progress, Next/Previous.
 - Result, correction and history for every quiz.
 - AI quiz: choose a language, a level (Beginner, Intermediate, Advanced) and 5, 10, 15 or 20 questions; generated questions are played like any quiz.
+- Courses: import a course as a PDF, the AI splits it into parts, then practise one part, several parts or the whole course.
 - Manage questions: add, edit, delete the questions of a quiz with validation.
 - Leaderboard: Weekly and All Time, top 3 podium and list (static demo data, built last if time allows).
 - Demo dataset works without a server; the AI generation backend is the only network call.
@@ -122,6 +123,7 @@ See `docs/screenshots/` (list, form, result).
 - No server for quiz data: quizzes, questions and attempts live in memory and reset on restart (demo dataset restored).
 - Account is local only: no email verification, no server.
 - Join by code works for quizzes created on the same phone.
-- No timer, no PDF course upload (phase 2), only the topic mode for AI quizzes.
+- No timer.
+- A course PDF must contain text (a scanned course cannot be read), with at most 400 pages and 20 MB. Courses stay on the phone; quizzes made from them reset on restart like the others.
 - Leaderboard uses static demo data.
 - Question content is verified by the team but is not an official curriculum.

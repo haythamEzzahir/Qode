@@ -6,8 +6,10 @@ import '../core/app_theme.dart';
 import '../core/start_quiz.dart';
 import '../data/technologies.dart';
 import '../providers/auth_provider.dart';
+import '../providers/course_provider.dart';
 import '../providers/quiz_catalog_provider.dart';
 import '../widgets/action_tile.dart';
+import '../widgets/course_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/featured_quiz_card.dart';
 import '../widgets/initials_avatar.dart';
@@ -22,6 +24,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final catalog = context.watch<QuizCatalogProvider>();
+    final courses = context.watch<CourseProvider>().courses;
     final featured = catalog.featuredQuiz;
     final name = auth.currentUser?.name.trim() ?? '';
     final topInset = MediaQuery.paddingOf(context).top;
@@ -159,6 +162,41 @@ class HomeScreen extends StatelessWidget {
                               ),
                         ),
                         const SizedBox(height: 16),
+                        Text(
+                          'Mes cours',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(color: AppColors.navy),
+                        ),
+                        const SizedBox(height: 12),
+                        for (final course in courses.take(3)) ...[
+                          CourseCard(
+                            course: course,
+                            color: AppColors.surfaceMuted,
+                            onTap:
+                                () => Navigator.of(context).pushNamed(
+                                  AppRoutes.course,
+                                  arguments: course.id,
+                                ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        ActionTile(
+                          icon: Icons.upload_file_rounded,
+                          title:
+                              courses.isEmpty
+                                  ? 'Importer un cours'
+                                  : 'Tous mes cours',
+                          subtitle:
+                              courses.isEmpty
+                                  ? 'Un PDF devient un quiz par partie'
+                                  : 'Importer un autre PDF',
+                          color: AppColors.softBlue,
+                          onTap:
+                              () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.courses),
+                        ),
+                        const SizedBox(height: 28),
                         Text(
                           'Quiz personnalisé',
                           style: Theme.of(context).textTheme.titleLarge

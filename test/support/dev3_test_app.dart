@@ -7,15 +7,19 @@ import 'package:qode/models/question.dart';
 import 'package:qode/models/quiz.dart';
 import 'package:qode/models/quiz_attempt.dart';
 import 'package:qode/providers/ai_quiz_provider.dart';
+import 'package:qode/providers/course_provider.dart';
 import 'package:qode/providers/history_provider.dart';
 import 'package:qode/providers/quiz_catalog_provider.dart';
 import 'package:qode/providers/quiz_session_provider.dart';
 import 'package:qode/screens/ai_generating_screen.dart';
 import 'package:qode/screens/ai_quiz_screen.dart';
+import 'package:qode/screens/course_screen.dart';
+import 'package:qode/screens/courses_screen.dart';
 import 'package:qode/screens/enter_code_screen.dart';
 import 'package:qode/screens/play_screen.dart';
 import 'package:qode/screens/quiz_found_screen.dart';
 
+import 'course_test_data.dart';
 import 'dev3_test_data.dart';
 
 /// Remembers the attempts it receives, so tests can count them.
@@ -34,7 +38,9 @@ class Dev3TestApp {
     List<Question> questions = const [],
     List<Quiz> quizzes = const [],
     FakeAiQuizService? aiService,
-  }) : catalog = QuizCatalogProvider(
+    CourseProvider? courses,
+  }) : courses = courses ?? testCourseProvider(),
+       catalog = QuizCatalogProvider(
          seedQuestions: questions,
          seedQuizzes: quizzes,
        ),
@@ -44,6 +50,7 @@ class Dev3TestApp {
 
   final QuizCatalogProvider catalog;
   final AiQuizProvider ai;
+  final CourseProvider courses;
   final QuizSessionProvider session = QuizSessionProvider();
   final RecordingHistoryProvider history = RecordingHistoryProvider();
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey();
@@ -65,6 +72,7 @@ class Dev3TestApp {
         providers: [
           ChangeNotifierProvider.value(value: catalog),
           ChangeNotifierProvider.value(value: ai),
+          ChangeNotifierProvider.value(value: courses),
           ChangeNotifierProvider.value(value: session),
           ChangeNotifierProvider<HistoryProvider>.value(value: history),
         ],
@@ -95,6 +103,8 @@ class Dev3TestApp {
       AppRoutes.quizFound => QuizFoundScreen(code: arguments! as String),
       AppRoutes.play => const PlayScreen(),
       AppRoutes.aiQuiz => AiQuizScreen(language: arguments as String?),
+      AppRoutes.courses => const CoursesScreen(),
+      AppRoutes.course => CourseScreen(courseId: arguments! as String),
       AppRoutes.aiGenerating => const AiGeneratingScreen(),
       AppRoutes.result => Scaffold(body: Text('Résultat $arguments')),
       _ => const Scaffold(body: Text('Accueil')),

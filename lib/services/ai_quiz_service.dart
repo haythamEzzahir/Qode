@@ -27,6 +27,9 @@ class AiClarification implements Exception {
   final List<String> suggestions;
 }
 
+/// One part of a course: its title and its text.
+typedef CourseExcerpt = ({String title, String text});
+
 /// A question of the AI and the user's answer.
 typedef AiAnswer = ({String question, String answer});
 
@@ -50,6 +53,9 @@ class AiQuizService {
   static const int maxPromptLength = 500;
   static const int maxAnswerLength = 300;
 
+  /// For the text of all the course parts together.
+  static const int maxCourseTextLength = 60000;
+
   /// Language of a prompt for which the AI did not name a technology.
   static const String defaultLanguage = 'Programmation';
 
@@ -59,6 +65,8 @@ class AiQuizService {
 
   /// Needs a [language], a [prompt] in the user's own words, or both.
   ///
+  /// With [courseParts], the quiz is about this course only.
+  ///
   /// Throws an [AiClarification] when the AI needs an answer first. Then call
   /// it again with the answer added to [answers].
   Future<AiQuizResult> generate({
@@ -67,6 +75,7 @@ class AiQuizService {
     String? language,
     String prompt = '',
     List<AiAnswer> answers = const [],
+    List<CourseExcerpt> courseParts = const [],
   }) async {
     final trimmedLanguage = language?.trim() ?? '';
     final trimmedPrompt = prompt.trim();
@@ -106,6 +115,11 @@ class AiQuizService {
                 'clarifications': [
                   for (final (:question, :answer) in answers)
                     {'question': question, 'answer': answer.trim()},
+                ],
+              if (courseParts.isNotEmpty)
+                'courseParts': [
+                  for (final (:title, :text) in courseParts)
+                    {'title': title, 'text': text},
                 ],
               'level': level.apiValue,
               'count': count,

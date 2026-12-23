@@ -6,12 +6,15 @@ import 'package:qode/core/app_theme.dart';
 import 'package:qode/data/demo_dataset.dart';
 import 'package:qode/data/technologies.dart';
 import 'package:qode/providers/auth_provider.dart';
+import 'package:qode/providers/course_provider.dart';
 import 'package:qode/providers/history_provider.dart';
 import 'package:qode/providers/quiz_catalog_provider.dart';
 import 'package:qode/providers/quiz_session_provider.dart';
 import 'package:qode/screens/home_screen.dart';
 
-Widget _app() {
+import '../support/course_test_data.dart';
+
+Widget _app({CourseProvider? courses}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => AuthProvider()),
@@ -23,6 +26,7 @@ Widget _app() {
             ),
       ),
       ChangeNotifierProvider(create: (_) => HistoryProvider()),
+      ChangeNotifierProvider(create: (_) => courses ?? testCourseProvider()),
       ChangeNotifierProvider(create: (_) => QuizSessionProvider()),
     ],
     child: MaterialApp(
@@ -34,6 +38,13 @@ Widget _app() {
         AppRoutes.result: (_) => const Scaffold(body: Text('Result route')),
         AppRoutes.login: (_) => const Scaffold(body: Text('Login route')),
         AppRoutes.aiQuiz: (_) => const Scaffold(body: Text('AI route')),
+        AppRoutes.courses: (_) => const Scaffold(body: Text('Courses route')),
+        AppRoutes.course:
+            (context) => Scaffold(
+              body: Text(
+                'Course ${ModalRoute.of(context)!.settings.arguments}',
+              ),
+            ),
         AppRoutes.create: (_) => const Scaffold(body: Text('Create route')),
         AppRoutes.profile: (_) => const Scaffold(body: Text('Profile route')),
         AppRoutes.technology:
@@ -140,5 +151,26 @@ void main() {
     await tester.tap(find.text('Quiz IA'));
     await tester.pumpAndSettle();
     expect(find.text('AI route'), findsOneWidget);
+  });
+
+  testWidgets('Home opens the import, then shows the courses', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final courses = testCourseProvider();
+    await tester.pumpWidget(_app(courses: courses));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Importer un cours'));
+    await tester.pumpAndSettle();
+    expect(find.text('Courses route'), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+
+    await courses.importPdf();
+    await tester.pumpAndSettle();
+    expect(find.text('Tous mes cours'), findsOneWidget);
+    await tester.tap(find.text('Les réseaux'));
+    await tester.pumpAndSettle();
+    expect(find.text('Course c1'), findsOneWidget);
   });
 }

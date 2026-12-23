@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/course.dart';
 import '../models/level.dart';
 import '../models/question.dart';
 import '../services/ai_quiz_service.dart';
+import '../services/fit_texts.dart';
 
 /// Holds the AI quiz choices (prompt, language, level, count) and the
 /// generation state.
@@ -15,6 +17,10 @@ class AiQuizProvider extends ChangeNotifier {
 
   String _prompt = '';
   String? _language;
+
+  /// Title of the quiz and texts of the chosen parts, for a course quiz.
+  String? _courseQuizTitle;
+  List<CourseExcerpt> _courseParts = const [];
   Level? _level;
   int _count = countOptions.first;
   bool _isGenerating = false;
@@ -45,7 +51,7 @@ class AiQuizProvider extends ChangeNotifier {
   /// The questions of the last success, or null.
   List<Question>? get generatedQuestions => _generatedQuestions;
 
-  /// Title written by the AI for the last success, or null.
+  /// Title of the last success, or null when the AI did not write one.
   String? get generatedTitle => _generatedTitle;
 
   /// Question the AI asks because the prompt is unclear, or null.
@@ -70,6 +76,36 @@ class AiQuizProvider extends ChangeNotifier {
     _generatedQuestions = null;
     _generatedTitle = null;
     notifyListeners();
+  }
+
+  /// Prepares a quiz on some [parts] of a course. Without parts, there is
+  /// nothing to generate.
+  void selectCourseParts(Course course, List<CoursePart> parts) {
+    _courseQuizTitle = switch (parts.length) {
+      0 => null,
+      1 => parts.single.title,
+      final count when count == course.parts.length => course.title,
+      2 => '${parts.first.title} + 1 partie',
+      final count => '${parts.first.title} + ${count - 1} parties',
+    };
+    final pages = [for (final part in parts) course.pagesOf(part)];
+    final texts = fitTexts(
+      [for (final partPages in pages) ...partPages],
+      // Each page is followed by a line break.
+      AiQuizService.maxCourseTextLength - pages.expand((p) => p).length,
+    );
+    var start = 0;
+    _courseParts =
+        [
+          for (final (index, part) in parts.indexed)
+            (
+              title: part.title,
+              text: texts
+                  .sublist(start, start += pages[index].length)
+                  .join('\n'),
+            ),
+        ].where((part) => part.text.trim().isNotEmpty).toList();
+    selectLanguage(parts.isEmpty ? null : course.subject);
   }
 
   void selectLevel(Level level) {
@@ -104,6 +140,8 @@ class AiQuizProvider extends ChangeNotifier {
     _answers.clear();
     _prompt = '';
     _language = null;
+    _courseQuizTitle = null;
+    _courseParts = const [];
     _level = null;
     _count = countOptions.first;
     _isGenerating = false;
@@ -147,6 +185,7 @@ class AiQuizProvider extends ChangeNotifier {
       result = await _service.generate(
         prompt: _prompt,
         answers: List.of(_answers),
+        courseParts: _courseParts,
         language: _language,
         level: _level!,
         count: _count,
@@ -169,7 +208,7 @@ class AiQuizProvider extends ChangeNotifier {
     _clarification = clarification;
     if (result != null) {
       _generatedQuestions = result.questions;
-      _generatedTitle = result.title;
+      _generatedTitle = _courseQuizTitle ?? result.title;
     }
     notifyListeners();
     return result != null;

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -6,12 +8,14 @@ import 'package:qode/main.dart';
 import 'package:qode/models/level.dart';
 import 'package:qode/providers/ai_quiz_provider.dart';
 import 'package:qode/providers/auth_provider.dart';
+import 'package:qode/providers/course_provider.dart';
 import 'package:qode/providers/history_provider.dart';
 import 'package:qode/providers/quiz_catalog_provider.dart';
 import 'package:qode/providers/quiz_session_provider.dart';
 import 'package:qode/screens/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/course_test_data.dart';
 import '../support/dev2_test_data.dart';
 
 /// Opens every page of the real app. Flutter fails the test by itself when a
@@ -39,6 +43,8 @@ void main() {
     AppRoutes.share: 'DART26',
     AppRoutes.manageQuestions: 'DART26',
     AppRoutes.aiQuiz: 'Dart',
+    AppRoutes.courses: null,
+    AppRoutes.course: 'c1',
     AppRoutes.technology: 'JavaScript',
     AppRoutes.profile: null,
     AppRoutes.editProfile: null,
@@ -50,7 +56,13 @@ void main() {
         testWidgets('$route fits on a $sizeName, text x$textScale', (
           tester,
         ) async {
-          SharedPreferences.setMockInitialValues({});
+          final course = testCourse(
+            title: 'Introduction aux réseaux informatiques et à la sécurité',
+          );
+          SharedPreferences.setMockInitialValues({
+            CourseProvider.idsKey: '["c1"]',
+            CourseProvider.keyOf('c1'): jsonEncode(course.toJson()),
+          });
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           tester.platformDispatcher.textScaleFactorTestValue = textScale;

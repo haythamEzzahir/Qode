@@ -67,6 +67,9 @@ class FakeAiQuizService extends AiQuizService {
   /// The answers sent with each request.
   final List<List<AiAnswer>> answers = [];
 
+  /// The course parts sent with each request.
+  final List<List<CourseExcerpt>> courseParts = [];
+
   /// Title written by the AI.
   String? title;
 
@@ -77,9 +80,11 @@ class FakeAiQuizService extends AiQuizService {
     String? language,
     String prompt = '',
     List<AiAnswer> answers = const [],
+    List<CourseExcerpt> courseParts = const [],
   }) async {
     prompts.add(prompt);
     this.answers.add(answers);
+    this.courseParts.add(courseParts);
     requests.add((language: language, level: level, count: count));
     return AiQuizResult(questions: await onGenerate(), title: title);
   }
