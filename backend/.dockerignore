@@ -1,0 +1,7 @@
+# Never copy the AI key into an image.
+.env
+.env.*
+
+.dart_tool/
+test/
+bin/server.exe
