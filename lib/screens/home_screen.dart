@@ -142,7 +142,7 @@ class HomeScreen extends StatelessWidget {
                         Text(
                           'Technologies',
                           style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(color: AppColors.navy, fontSize: 32),
+                              ?.copyWith(color: AppColors.navy, fontSize: 24),
                         ),
                         const SizedBox(height: 4),
                         Text(
