@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required in release builds too: the AI quiz calls the hosted backend.
+         Without it, debug builds work but the downloaded APK cannot connect. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="qode"
         android:name="${applicationName}"
