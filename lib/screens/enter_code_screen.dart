@@ -4,7 +4,7 @@ import '../core/app_routes.dart';
 import '../core/app_theme.dart';
 import '../widgets/qode_app_bar.dart';
 
-/// The user types a quiz code to join a quiz.
+/// Écran de saisie du code pour rejoindre un quiz.
 class EnterCodeScreen extends StatefulWidget {
   const EnterCodeScreen({super.key});
 
@@ -13,9 +13,10 @@ class EnterCodeScreen extends StatefulWidget {
 }
 
 class _EnterCodeScreenState extends State<EnterCodeScreen> {
-  /// 6 letters or digits.
+  /// Format du code : 6 lettres majuscules ou chiffres.
   static final RegExp _codeFormat = RegExp(r'^[A-Z0-9]{6}$');
 
+  // Accès au formulaire et au texte saisi.
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _codeController = TextEditingController();
 
@@ -25,10 +26,10 @@ class _EnterCodeScreenState extends State<EnterCodeScreen> {
     super.dispose();
   }
 
-  /// "  dart26 " becomes "DART26" (BR-10).
+  /// Nettoie le code : "  dart26 " devient "DART26" (BR-10).
   String _normalize(String code) => code.trim().toUpperCase();
 
-  /// Returns the error to show below the field, or null when the code is valid.
+  /// Renvoie l'erreur à afficher sous le champ, ou null si le code est valide.
   String? _validateCode(String? value) {
     final code = _normalize(value ?? '');
     if (code.isEmpty) {
@@ -40,8 +41,9 @@ class _EnterCodeScreenState extends State<EnterCodeScreen> {
     return null;
   }
 
+  /// Vérifie le code, puis ouvre l'écran du quiz trouvé.
   void _search() {
-    // validate() runs _validateCode and shows its error.
+    // validate() appelle _validateCode et affiche son erreur.
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -82,8 +84,8 @@ class _EnterCodeScreenState extends State<EnterCodeScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 14),
-                    // No maxLength here: it would cut a code pasted with
-                    // spaces.
+                    // Pas de maxLength : il couperait un code collé avec des
+                    // espaces.
                     TextFormField(
                       controller: _codeController,
                       validator: _validateCode,
@@ -96,6 +98,7 @@ class _EnterCodeScreenState extends State<EnterCodeScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
+                    // Bouton de recherche.
                     Align(
                       alignment: Alignment.centerRight,
                       child: FilledButton.icon(

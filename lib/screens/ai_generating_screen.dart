@@ -13,8 +13,8 @@ import '../services/ai_quiz_service.dart';
 import '../widgets/qode_app_bar.dart';
 import '../widgets/qode_button.dart';
 
-/// Last step of the AI quiz: wait for the questions, then open the quiz.
-/// When the request is unclear, the user first answers a question of the AI.
+/// Dernière étape du quiz IA : attendre les questions, puis ouvrir le quiz.
+/// Si la demande n'est pas claire, l'utilisateur répond d'abord à l'IA.
 class AiGeneratingScreen extends StatefulWidget {
   const AiGeneratingScreen({super.key});
 
@@ -25,17 +25,17 @@ class AiGeneratingScreen extends StatefulWidget {
 class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
   late final AiQuizProvider _ai;
 
-  /// Becomes true when the quiz is opened, so it is never saved twice.
+  /// Vrai dès l'ouverture du quiz, pour ne jamais l'enregistrer deux fois.
   bool _quizOpened = false;
 
   @override
   void initState() {
     super.initState();
     _ai = context.read<AiQuizProvider>();
-    // Called each time the provider changes.
+    // Appelé à chaque changement du provider.
     _ai.addListener(_openQuizWhenReady);
-    // The questions may already be there. Navigation is not allowed while the
-    // page is being built, so check just after the first frame.
+    // Les questions sont peut-être déjà prêtes. La navigation est interdite
+    // pendant la construction : on vérifie juste après la première image.
     WidgetsBinding.instance.addPostFrameCallback((_) => _openQuizWhenReady());
   }
 
@@ -45,7 +45,7 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
     super.dispose();
   }
 
-  /// On success: save the quiz, start the session and open the play screen.
+  /// En cas de succès : enregistre le quiz, démarre la session et ouvre le jeu.
   void _openQuizWhenReady() {
     final level = _ai.level;
     final questions = _ai.generatedQuestions;
@@ -54,6 +54,7 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
     }
     _quizOpened = true;
 
+    // Ajoute le quiz au catalogue, puis démarre la session.
     final catalog = context.read<QuizCatalogProvider>();
     final quiz = catalog.addAiQuiz(
       title: _ai.generatedTitle,
@@ -66,13 +67,14 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
       quizTitle: quiz.title,
       questions: catalog.questionsOfQuiz(quiz.id),
     );
-    // Remove the AI pages: leaving the quiz goes back to home.
+    // Retire les pages IA : quitter le quiz ramène à l'accueil.
     Navigator.of(context).pushNamedAndRemoveUntil(
       AppRoutes.play,
       ModalRoute.withName(AppRoutes.home),
     );
   }
 
+  /// Revient à la page précédente.
   void _goBack() => Navigator.of(context).pop();
 
   @override
@@ -82,7 +84,7 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
     final clarification = ai.clarification;
 
     return PopScope(
-      // Runs for every way to leave: "Annuler", the arrow, the phone button.
+      // Annule la demande, quelle que soit la façon de quitter la page.
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
           _ai.cancel();
@@ -94,9 +96,10 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child:
+                // Trois cas : précision demandée, chargement ou erreur.
                 clarification != null
                     ? _ClarificationView(
-                      // A new question starts with an empty answer.
+                      // Chaque nouvelle question commence avec un champ vide.
                       key: ObjectKey(clarification),
                       clarification: clarification,
                       onAnswer: (answer) => unawaited(_ai.answer(answer)),
@@ -122,7 +125,7 @@ class _AiGeneratingScreenState extends State<AiGeneratingScreen> {
   }
 }
 
-/// Loading animation with a cancel button.
+/// Animation de chargement avec un bouton Annuler.
 class _LoadingView extends StatelessWidget {
   const _LoadingView({required this.details, required this.onCancel});
 
@@ -151,7 +154,7 @@ class _LoadingView extends StatelessWidget {
   }
 }
 
-/// The question of the AI: tap a suggestion or write an answer.
+/// Question de l'IA : choisir une suggestion ou écrire une réponse.
 class _ClarificationView extends StatefulWidget {
   const _ClarificationView({
     super.key,
@@ -202,6 +205,7 @@ class _ClarificationViewState extends State<_ClarificationView> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
+        // Suggestions de l'IA : un appui envoie la réponse.
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 8,
@@ -214,6 +218,7 @@ class _ClarificationViewState extends State<_ClarificationView> {
           ],
         ),
         const SizedBox(height: 16),
+        // Réponse libre.
         TextField(
           controller: _answer,
           minLines: 1,
@@ -226,6 +231,7 @@ class _ClarificationViewState extends State<_ClarificationView> {
           ),
         ),
         const SizedBox(height: 16),
+        // Bouton désactivé tant que la réponse est vide.
         ValueListenableBuilder(
           valueListenable: _answer,
           builder:
@@ -248,7 +254,7 @@ class _ClarificationViewState extends State<_ClarificationView> {
   }
 }
 
-/// Error message with "retry" and "back" buttons.
+/// Message d'erreur avec les boutons Réessayer et Retour.
 class _ErrorView extends StatelessWidget {
   const _ErrorView({
     required this.message,

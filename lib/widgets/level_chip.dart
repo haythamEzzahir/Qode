@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/level.dart';
 
-/// One level choice: Débutant, Intermédiaire or Avancé.
+/// Choix du niveau : Débutant, Intermédiaire ou Avancé.
 class LevelChip extends StatelessWidget {
   const LevelChip({
     super.key,

@@ -5,7 +5,7 @@ import 'package:qode/core/app_theme.dart';
 import 'package:qode/models/level.dart';
 import 'package:qode/widgets/level_chip.dart';
 
-/// Shows one widget alone on a page.
+/// Affiche un seul widget sur une page.
 Future<void> _pump(WidgetTester tester, Widget child) {
   return tester.pumpWidget(
     MaterialApp(theme: AppTheme.light(), home: Scaffold(body: child)),

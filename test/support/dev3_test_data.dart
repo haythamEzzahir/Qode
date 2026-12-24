@@ -4,7 +4,7 @@ import 'package:qode/models/question.dart';
 import 'package:qode/models/quiz.dart';
 import 'package:qode/services/ai_quiz_service.dart';
 
-/// Builds a valid question. The right answer is always option B (index 1).
+/// Crée une question valide. La bonne réponse est toujours B (index 1).
 Question buildQuestion(
   int number, {
   ContentSource source = ContentSource.manual,
@@ -21,7 +21,7 @@ Question buildQuestion(
   );
 }
 
-/// Builds [count] questions: q1, q2, q3...
+/// Crée [count] questions : q1, q2, q3...
 List<Question> buildQuestions(
   int count, {
   ContentSource source = ContentSource.manual,
@@ -32,7 +32,7 @@ List<Question> buildQuestions(
   ];
 }
 
-/// Builds a quiz that contains the given questions.
+/// Crée un quiz avec les questions données.
 Quiz buildQuiz({
   String code = 'ABC234',
   String title = 'Quiz de test',
@@ -50,27 +50,27 @@ Quiz buildQuiz({
   );
 }
 
-/// AI service without network: the test decides what [generate] does.
+/// Service IA sans réseau : le test décide du résultat de [generate].
 class FakeAiQuizService extends AiQuizService {
   FakeAiQuizService(this.onGenerate)
     : super(baseUrl: Uri.parse('http://localhost'));
 
-  /// Can be replaced during a test (example: fail first, then succeed).
+  /// Remplaçable pendant un test (exemple : échec, puis succès).
   Future<List<Question>> Function() onGenerate;
 
-  /// The requests received, in order.
+  /// Demandes reçues, dans l'ordre.
   final List<({String? language, Level level, int count})> requests = [];
 
-  /// The prompt of each request.
+  /// Description envoyée avec chaque demande.
   final List<String> prompts = [];
 
-  /// The answers sent with each request.
+  /// Réponses envoyées avec chaque demande.
   final List<List<AiAnswer>> answers = [];
 
-  /// The course parts sent with each request.
+  /// Parties de cours envoyées avec chaque demande.
   final List<List<CourseExcerpt>> courseParts = [];
 
-  /// Title written by the AI.
+  /// Titre écrit par l'IA.
   String? title;
 
   @override

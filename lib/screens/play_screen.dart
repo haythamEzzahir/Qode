@@ -19,12 +19,13 @@ import '../widgets/quiz_progress_bar.dart';
 import '../widgets/stacked_sheet.dart';
 import '../widgets/tech_logo.dart';
 
-/// Plays the quiz stored in [QuizSessionProvider], one question at a time.
+/// Affiche le quiz de [QuizSessionProvider], une question à la fois.
 class PlayScreen extends StatelessWidget {
   const PlayScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Redessine l'écran à chaque changement de la session.
     final session = context.watch<QuizSessionProvider>();
     if (session.questions.isEmpty) {
       return const _NoSessionView();
@@ -33,7 +34,7 @@ class PlayScreen extends StatelessWidget {
     final index = session.currentIndex;
     final total = session.questions.length;
 
-    // While the quiz is active, back asks for a confirmation first.
+    // Pendant le quiz, le retour demande une confirmation.
     return PopScope(
       canPop: !session.isActive,
       onPopInvokedWithResult: (didPop, _) {
@@ -46,6 +47,7 @@ class PlayScreen extends StatelessWidget {
           bottom: false,
           child: Column(
             children: [
+              // En-tête, progression, puis question.
               _Header(
                 title: session.quizTitle ?? '',
                 language: session.questions[index].language,
@@ -56,7 +58,7 @@ class PlayScreen extends StatelessWidget {
               ),
               Expanded(
                 child: _QuestionView(
-                  // A new key per question puts the scroll back to the top.
+                  // Une clé par question remet le défilement en haut.
                   key: ValueKey(index),
                   question: session.questions[index],
                   selectedOption: session.answers[index],
@@ -77,15 +79,15 @@ class PlayScreen extends StatelessWidget {
     );
   }
 
-  /// Ends the quiz, saves the attempt and opens the result.
+  /// Termine le quiz, l'ajoute à l'historique et ouvre le résultat.
   void _submit(BuildContext context) {
     final session = context.read<QuizSessionProvider>();
-    // On a double tap, the first tap already ended the session (BR-14).
+    // Double appui : le premier a déjà terminé la session (BR-14).
     if (!session.isActive) {
       return;
     }
 
-    // Every question needs an answer (BR-04).
+    // Toutes les questions doivent avoir une réponse (BR-04).
     final missing = session.unansweredNumbers;
     if (missing.isNotEmpty) {
       ScaffoldMessenger.of(context)
@@ -95,11 +97,12 @@ class PlayScreen extends StatelessWidget {
             content: Text('Questions sans réponse : ${missing.join(', ')}'),
           ),
         );
-      // Open the first missing question. Numbers start at 1, indexes at 0.
+      // Ouvre la première question sans réponse (numéro - 1 = index).
       session.goTo(missing.first - 1);
       return;
     }
 
+    // Calcule le score, enregistre la tentative et remplace l'écran.
     final attempt = session.submit();
     context.read<HistoryProvider>().add(attempt);
     Navigator.of(
@@ -107,6 +110,7 @@ class PlayScreen extends StatelessWidget {
     ).pushReplacementNamed(AppRoutes.result, arguments: attempt.id);
   }
 
+  /// Demande une confirmation avant de quitter et de perdre les réponses.
   Future<void> _confirmExit(BuildContext context) async {
     final confirmed = await confirmDialog(
       context,
@@ -114,7 +118,7 @@ class PlayScreen extends StatelessWidget {
       message: 'Vos réponses seront perdues.',
       confirmLabel: 'Quitter',
     );
-    // The screen may have been closed while the dialog was open.
+    // L'écran a pu être fermé pendant l'affichage du dialogue.
     if (!confirmed || !context.mounted) {
       return;
     }
@@ -123,7 +127,7 @@ class PlayScreen extends StatelessWidget {
   }
 }
 
-/// Quiz title and the close button, which is a back button with a cross.
+/// Titre du quiz et bouton de fermeture (un bouton retour avec une croix).
 class _Header extends StatelessWidget {
   const _Header({required this.title, required this.language});
 
@@ -167,7 +171,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The question text and its four options.
+/// Énoncé de la question et ses quatre options.
 class _QuestionView extends StatelessWidget {
   const _QuestionView({
     super.key,
@@ -182,7 +186,7 @@ class _QuestionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Empty for manual questions, a warning for AI questions (BR-08).
+    // Avertissement pour les questions de l'IA, vide pour les autres (BR-08).
     final notice = question.source.notice;
 
     return ListView(
@@ -193,6 +197,7 @@ class _QuestionView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Langage et niveau de la question.
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -217,6 +222,7 @@ class _QuestionView extends StatelessWidget {
                 Text(notice, style: Theme.of(context).textTheme.bodySmall),
               ],
               const SizedBox(height: 28),
+              // Options de réponse : a, b, c, d.
               for (final (index, option) in question.options.indexed)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
@@ -235,7 +241,7 @@ class _QuestionView extends StatelessWidget {
   }
 }
 
-/// Previous and Next buttons. Next becomes "Terminer" on the last question.
+/// Boutons Précédent et Suivant. À la dernière question : « Terminer ».
 class _NavigationButtons extends StatelessWidget {
   const _NavigationButtons({
     required this.isFirst,
@@ -264,7 +270,7 @@ class _NavigationButtons extends StatelessWidget {
                 child: QodeButton(
                   label: 'Précédent',
                   outlined: true,
-                  // A null callback disables the button.
+                  // Un callback null désactive le bouton.
                   onPressed: isFirst ? null : onPrevious,
                 ),
               ),
@@ -284,14 +290,14 @@ class _NavigationButtons extends StatelessWidget {
   }
 }
 
-/// Shown when the play route is opened without a started quiz.
+/// Affiché si aucun quiz n'est en cours.
 class _NoSessionView extends StatelessWidget {
   const _NoSessionView();
 
   @override
   Widget build(BuildContext context) {
-    // Leaving a quiz clears the session while this page is still sliding out.
-    // Stay blank then, so the message does not flash on the screen.
+    // Pendant l'animation de fermeture, la session est déjà vide : la page
+    // reste blanche pour éviter un affichage bref du message.
     final isClosing = ModalRoute.of(context)?.isCurrent == false;
 
     return Scaffold(

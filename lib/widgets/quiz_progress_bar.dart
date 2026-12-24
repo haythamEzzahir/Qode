@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
 
-/// Shows "Question 2/5" below a bar with one part per question.
+/// Barre avec une partie par question, et le texte « Question 2/5 » dessous.
 class QuizProgressBar extends StatelessWidget {
   const QuizProgressBar({
     super.key,
@@ -10,7 +10,7 @@ class QuizProgressBar extends StatelessWidget {
     required this.total,
   });
 
-  /// Number of the current question, starting at 1.
+  /// Numéro de la question actuelle, à partir de 1.
   final int current;
   final int total;
 
@@ -21,6 +21,7 @@ class QuizProgressBar extends StatelessWidget {
       children: [
         Stack(
           children: [
+            // Barre remplie jusqu'à la question actuelle.
             LinearProgressIndicator(
               value: total == 0 ? 0 : current / total,
               minHeight: 4,
@@ -28,7 +29,7 @@ class QuizProgressBar extends StatelessWidget {
               color: AppColors.primary,
               backgroundColor: AppColors.track,
             ),
-            // Small gaps that cut the bar into one part per question.
+            // Petits espaces qui divisent la barre en une partie par question.
             Positioned.fill(
               child: Row(
                 children: [

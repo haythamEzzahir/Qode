@@ -10,7 +10,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/featured_quiz_card.dart';
 import '../widgets/quiz_sheet_scaffold.dart';
 
-/// Shows the quiz that matches [code], or a message when the code is unknown.
+/// Affiche le quiz lié à [code], ou un message si le code est inconnu.
 class QuizFoundScreen extends StatelessWidget {
   const QuizFoundScreen({super.key, required this.code});
 
@@ -18,6 +18,7 @@ class QuizFoundScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Cherche le quiz dans le catalogue.
     final catalog = context.watch<QuizCatalogProvider>();
     final quiz = catalog.findByCode(code);
 
@@ -25,12 +26,14 @@ class QuizFoundScreen extends StatelessWidget {
       title: quiz == null ? 'Quiz introuvable' : 'Quiz trouvé !',
       child:
           quiz == null
+              // Code inconnu : proposer un autre code.
               ? EmptyState(
                 message: 'Aucun quiz ne correspond au code « $code ».',
                 icon: Icons.search_off,
                 actionLabel: 'Essayer un autre code',
                 onAction: () => Navigator.of(context).pop(),
               )
+              // Quiz trouvé : afficher le code et la carte du quiz.
               : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
                 children: [
@@ -58,11 +61,12 @@ class QuizFoundScreen extends StatelessWidget {
     );
   }
 
+  /// Démarre la session, puis ouvre l'écran de jeu.
   void _startQuiz(BuildContext context, Quiz quiz) {
     final questions = context.read<QuizCatalogProvider>().questionsOfQuiz(
       quiz.id,
     );
-    // A quiz without questions cannot start (BR-14).
+    // Un quiz sans question ne peut pas démarrer (BR-14).
     if (questions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Ce quiz ne contient aucune question.')),

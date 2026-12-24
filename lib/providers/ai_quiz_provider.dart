@@ -6,19 +6,21 @@ import '../models/question.dart';
 import '../services/ai_quiz_service.dart';
 import '../services/fit_texts.dart';
 
-/// Holds the AI quiz choices (prompt, language, level, count) and the
-/// generation state.
+/// Gère les choix du quiz IA (demande, langage, niveau, nombre) et l'état de
+/// la génération.
 class AiQuizProvider extends ChangeNotifier {
   AiQuizProvider({required AiQuizService service}) : _service = service;
 
+  /// Nombres de questions autorisés (BR-13).
   static const List<int> countOptions = [5, 10, 15, 20];
 
   final AiQuizService _service;
 
+  // Choix de l'utilisateur et état de la demande.
   String _prompt = '';
   String? _language;
 
-  /// Title of the quiz and texts of the chosen parts, for a course quiz.
+  /// Titre du quiz et textes des parties choisies, pour un quiz de cours.
   String? _courseQuizTitle;
   List<CourseExcerpt> _courseParts = const [];
   Level? _level;
@@ -29,47 +31,50 @@ class AiQuizProvider extends ChangeNotifier {
   String? _generatedTitle;
   AiClarification? _clarification;
 
-  /// The answers already given to the AI for the current request.
+  /// Réponses déjà données à l'IA pour la demande en cours.
   final List<AiAnswer> _answers = [];
 
-  /// Number of the latest request. [cancel], [reset] and a new [generate]
-  /// increase it, so an older response can be recognised and ignored.
+  /// Numéro de la dernière demande. [cancel], [reset] et [generate]
+  /// l'augmentent, ce qui permet d'ignorer une ancienne réponse.
   int _requestNumber = 0;
 
-  /// What the user wants in the quiz, in their own words.
+  /// Description du quiz, écrite par l'utilisateur.
   String get prompt => _prompt;
 
-  /// Optional when there is a prompt.
+  /// Langage choisi, facultatif s'il y a une description.
   String? get language => _language;
   Level? get level => _level;
   int get count => _count;
   bool get isGenerating => _isGenerating;
 
-  /// French message to show to the user, or null when there is no error.
+  /// Message d'erreur à afficher, ou null s'il n'y a pas d'erreur.
   String? get error => _error;
 
-  /// The questions of the last success, or null.
+  /// Questions de la dernière génération réussie, ou null.
   List<Question>? get generatedQuestions => _generatedQuestions;
 
-  /// Title of the last success, or null when the AI did not write one.
+  /// Titre de la dernière génération réussie, ou null s'il n'y en a pas.
   String? get generatedTitle => _generatedTitle;
 
-  /// Question the AI asks because the prompt is unclear, or null.
+  /// Question posée par l'IA si la demande n'est pas claire, ou null.
   AiClarification? get clarification => _clarification;
 
+  /// Il faut un langage ou une description, un niveau, un nombre autorisé et
+  /// aucune génération en cours.
   bool get canGenerate =>
       (_language != null || _prompt.trim().isNotEmpty) &&
       _level != null &&
       countOptions.contains(_count) &&
       !_isGenerating;
 
+  /// Enregistre la description du quiz.
   void setPrompt(String prompt) {
     _prompt = prompt;
     notifyListeners();
   }
 
-  /// Choosing a language starts a new AI quiz, so the old result is removed.
-  /// Null removes the choice.
+  /// Choisit le langage et efface l'ancien résultat.
+  /// Null retire le choix.
   void selectLanguage(String? language) {
     _language = language;
     _error = null;
@@ -78,9 +83,10 @@ class AiQuizProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Prepares a quiz on some [parts] of a course. Without parts, there is
-  /// nothing to generate.
+  /// Prépare un quiz sur les parties choisies ([parts]) d'un cours.
+  /// Sans partie, il n'y a rien à générer.
   void selectCourseParts(Course course, List<CoursePart> parts) {
+    // Titre selon le nombre de parties choisies.
     _courseQuizTitle = switch (parts.length) {
       0 => null,
       1 => parts.single.title,
@@ -88,12 +94,14 @@ class AiQuizProvider extends ChangeNotifier {
       2 => '${parts.first.title} + 1 partie',
       final count => '${parts.first.title} + ${count - 1} parties',
     };
+    // Adapte les textes à la longueur maximale acceptée par le service.
     final pages = [for (final part in parts) course.pagesOf(part)];
     final texts = fitTexts(
       [for (final partPages in pages) ...partPages],
-      // Each page is followed by a line break.
+      // Réserve un caractère par page pour le retour à la ligne.
       AiQuizService.maxCourseTextLength - pages.expand((p) => p).length,
     );
+    // Regroupe les pages par partie et retire les parties vides.
     var start = 0;
     _courseParts =
         [
@@ -108,12 +116,13 @@ class AiQuizProvider extends ChangeNotifier {
     selectLanguage(parts.isEmpty ? null : course.subject);
   }
 
+  /// Enregistre le niveau choisi.
   void selectLevel(Level level) {
     _level = level;
     notifyListeners();
   }
 
-  /// Only the values of [countOptions] are accepted (BR-13).
+  /// Accepte uniquement les valeurs de [countOptions] (BR-13).
   void setCount(int count) {
     if (!countOptions.contains(count)) {
       return;
@@ -122,7 +131,7 @@ class AiQuizProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Stops waiting for the response. If it arrives later, it is ignored.
+  /// Annule l'attente. Une réponse reçue plus tard sera ignorée.
   void cancel() {
     _requestNumber++;
     _clarification = null;
@@ -133,7 +142,7 @@ class AiQuizProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Goes back to the initial state.
+  /// Revient à l'état initial.
   void reset() {
     _requestNumber++;
     _clarification = null;
@@ -151,7 +160,7 @@ class AiQuizProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Answers the [clarification], then asks for the questions again.
+  /// Répond à la [clarification], puis relance la génération.
   Future<bool> answer(String text) async {
     final question = _clarification?.question;
     final answer = text.trim();
@@ -162,13 +171,14 @@ class AiQuizProvider extends ChangeNotifier {
     return generate();
   }
 
-  /// Asks the AI service for questions. Returns true only on success: when it
-  /// is false, look at [error] and [clarification].
+  /// Demande les questions au service IA. Renvoie true seulement en cas de
+  /// succès ; sinon, voir [error] et [clarification].
   Future<bool> generate() async {
     if (!canGenerate) {
       return false;
     }
 
+    // Nouvelle demande : numéro unique et effacement de l'ancien résultat.
     _requestNumber++;
     final requestNumber = _requestNumber;
     _isGenerating = true;
@@ -178,6 +188,7 @@ class AiQuizProvider extends ChangeNotifier {
     _generatedTitle = null;
     notifyListeners();
 
+    // Appel du service : questions, demande de précision ou erreur.
     AiQuizResult? result;
     String? error;
     AiClarification? clarification;
@@ -198,11 +209,12 @@ class AiQuizProvider extends ChangeNotifier {
       error = 'Une erreur inattendue est survenue. Réessayez.';
     }
 
-    // The user cancelled or started a new request while we were waiting.
+    // Demande annulée ou remplacée pendant l'attente : réponse ignorée.
     if (requestNumber != _requestNumber) {
       return false;
     }
 
+    // Enregistre le résultat et prévient l'écran.
     _isGenerating = false;
     _error = error;
     _clarification = clarification;
@@ -216,7 +228,7 @@ class AiQuizProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    // A response arriving after dispose must not call notifyListeners().
+    // Une réponse reçue après dispose ne doit pas appeler notifyListeners().
     _requestNumber++;
     super.dispose();
   }

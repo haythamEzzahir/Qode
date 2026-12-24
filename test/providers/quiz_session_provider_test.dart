@@ -5,7 +5,7 @@ import 'package:qode/providers/quiz_session_provider.dart';
 
 import '../support/dev3_test_data.dart';
 
-/// Returns a session already started with [count] questions.
+/// Renvoie une session déjà démarrée avec [count] questions.
 QuizSessionProvider _startedSession(int count) {
   return QuizSessionProvider()..start(
     quizId: 'ABC234',
@@ -163,7 +163,7 @@ void main() {
       final session = _startedSession(5);
       for (var index = 0; index < 5; index++) {
         session.goTo(index);
-        // Option 1 is right. Only the last question gets a wrong answer.
+        // L'option 1 est correcte. Seule la dernière réponse est fausse.
         session.answer(index == 4 ? 0 : 1);
       }
 
@@ -216,7 +216,7 @@ void main() {
           questions: catalog.questionsOfQuiz('ABC234'),
         );
 
-    // Edit the question while the quiz is in progress.
+    // Modifie la question pendant le quiz.
     final errors = catalog.updateQuestion(
       'q1',
       const QuestionDraft(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
 
-/// One possible answer of a question.
+/// Une réponse possible à une question.
 class OptionTile extends StatelessWidget {
   const OptionTile({
     super.key,
@@ -16,16 +16,17 @@ class OptionTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  /// Letter shown before the text: "a", "b", "c" or "d".
+  /// Lettre affichée avant le texte : "a", "b", "c" ou "d".
   final String? letter;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      // Lets screen readers say which answer is selected.
+      // Indique aux lecteurs d'écran si la réponse est sélectionnée.
       button: true,
       selected: selected,
       child: Material(
+        // Fond et bordure différents si la réponse est sélectionnée.
         color: selected ? const Color(0xFFEDEFFD) : const Color(0xFFF9F9F9),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
@@ -63,6 +64,7 @@ class OptionTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
+                // Bouton radio : coché ou non.
                 Icon(
                   selected
                       ? Icons.radio_button_checked

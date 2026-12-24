@@ -22,7 +22,7 @@ import 'package:qode/screens/quiz_found_screen.dart';
 import 'course_test_data.dart';
 import 'dev3_test_data.dart';
 
-/// Remembers the attempts it receives, so tests can count them.
+/// Garde les tentatives reçues, pour les compter dans les tests.
 class RecordingHistoryProvider extends HistoryProvider {
   final List<QuizAttempt> added = [];
 
@@ -30,9 +30,10 @@ class RecordingHistoryProvider extends HistoryProvider {
   void add(QuizAttempt attempt) => added.add(attempt);
 }
 
-/// A small app with the real Dev 3 screens and providers.
+/// Petite application avec les vrais écrans et providers du membre 3.
 ///
-/// Home and Result belong to other members, so simple texts replace them.
+/// Accueil et Résultat sont à d'autres membres : de simples textes les
+/// remplacent.
 class Dev3TestApp {
   Dev3TestApp({
     List<Question> questions = const [],
@@ -55,14 +56,14 @@ class Dev3TestApp {
   final RecordingHistoryProvider history = RecordingHistoryProvider();
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey();
 
-  /// Shows the home page, then opens [route] above it.
+  /// Affiche l'accueil, puis ouvre [route] par-dessus.
   Future<void> open(
     WidgetTester tester,
     String route, {
     Object? arguments,
     bool settle = true,
   }) async {
-    // Same size as a phone.
+    // Taille d'un téléphone.
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -90,12 +91,13 @@ class Dev3TestApp {
     if (settle) {
       await tester.pumpAndSettle();
     } else {
-      // A loading animation never ends, so pumpAndSettle would never return.
+      // L'animation de chargement ne finit jamais : pumpAndSettle échouerait.
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
     }
   }
 
+  /// Associe chaque route à son écran.
   Route<void> _onGenerateRoute(RouteSettings settings) {
     final arguments = settings.arguments;
     final page = switch (settings.name) {

@@ -5,7 +5,7 @@ import 'package:qode/core/app_routes.dart';
 import '../support/dev3_test_app.dart';
 import '../support/dev3_test_data.dart';
 
-/// App with one quiz: code ABC234, 3 questions.
+/// Application avec un seul quiz : code ABC234, 3 questions.
 Dev3TestApp _appWithQuiz() {
   final questions = buildQuestions(3);
   return Dev3TestApp(
@@ -86,7 +86,7 @@ void main() {
       expect(find.textContaining('ZZZZZZ'), findsOneWidget);
       expect(find.text('Commencer'), findsNothing);
 
-      // The button goes back to the code form.
+      // Le bouton ramène au formulaire du code.
       await tester.tap(find.text('Essayer un autre code'));
       await tester.pumpAndSettle();
       expect(find.text('Rechercher'), findsOneWidget);

@@ -6,7 +6,7 @@ import 'package:qode/models/content_source.dart';
 import '../support/dev3_test_app.dart';
 import '../support/dev3_test_data.dart';
 
-/// Opens the play screen with a quiz of [count] questions.
+/// Ouvre l'écran de jeu avec un quiz de [count] questions.
 Future<Dev3TestApp> _openPlay(
   WidgetTester tester, {
   int count = 3,
@@ -79,7 +79,7 @@ void main() {
     await _tap(tester, 'Terminer');
 
     expect(find.text('Questions sans réponse : 2, 3'), findsOneWidget);
-    // The first missing question is opened to help the user.
+    // La première question sans réponse s'ouvre pour aider l'utilisateur.
     expect(find.text('Question 2/3'), findsOneWidget);
     expect(app.history.added, isEmpty);
     expect(app.session.isActive, isTrue);
@@ -97,7 +97,7 @@ void main() {
     expect(attempt.score, 1);
     expect(find.text('Résultat ${attempt.id}'), findsOneWidget);
 
-    // Play was replaced, so back returns to the home page.
+    // L'écran de jeu a été remplacé : le retour mène à l'accueil.
     app.navigatorKey.currentState!.pop();
     await tester.pumpAndSettle();
     expect(find.text('Accueil'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
     final app = await _openPlay(tester, count: 1);
     await _tap(tester, 'B1');
 
-    // Call the button twice before the screen has time to change.
+    // Appuie deux fois avant que l'écran ait le temps de changer.
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     button.onPressed!();
     button.onPressed!();
@@ -138,7 +138,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Quitter'));
 
-      // Middle of the closing animation: no empty message must flash.
+      // Pendant l'animation de fermeture, aucun message ne doit apparaître.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('Aucun quiz en cours.'), findsNothing);

@@ -22,7 +22,7 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-/// The "generate" button of the page.
+/// Bouton « Générer mon quiz » de la page.
 QodeButton _generateButton(WidgetTester tester) {
   return tester.widget<QodeButton>(
     find.widgetWithText(QodeButton, 'Générer mon quiz'),
@@ -47,7 +47,7 @@ void main() {
       expect(app.ai.level, Level.intermediate);
       expect(_generateButton(tester).onPressed, isNotNull);
 
-      // A second tap removes the language.
+      // Un second appui retire le langage.
       await _tap(tester, 'Python');
       expect(app.ai.language, isNull);
       expect(_generateButton(tester).onPressed, isNull);
@@ -169,8 +169,8 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(service.requests, hasLength(1));
 
-      // One back is enough to return to the form.
-      // The loading animation never settles, so _tap cannot be used here.
+      // Un seul retour suffit pour revenir au formulaire.
+      // L'animation de chargement ne finit jamais : _tap est inutilisable ici.
       await tester.tap(find.text('Annuler'));
       await tester.pumpAndSettle();
       expect(find.text('Générer mon quiz'), findsOneWidget);

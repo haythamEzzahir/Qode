@@ -13,7 +13,7 @@ import '../support/dev3_test_data.dart';
 
 final _aiQuestions = buildQuestions(5, source: ContentSource.ai);
 
-/// Returns a provider with a language and a level already selected.
+/// Renvoie un provider avec un langage et un niveau déjà choisis.
 AiQuizProvider _readyProvider(FakeAiQuizService service) {
   return AiQuizProvider(service: service)
     ..selectLanguage('Dart')
@@ -93,7 +93,7 @@ void main() {
       ai.selectLanguage('Dart');
       ai.selectLevel(Level.beginner);
       ai.setCount(10);
-      ai.setCount(7); // refused: no notification
+      ai.setCount(7); // refusé : aucune notification
       ai.cancel();
       ai.reset();
 

@@ -18,7 +18,7 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens the generating screen while a request is running.
+/// Ouvre l'écran de génération pendant une demande en cours.
 Future<Dev3TestApp> _openGenerating(
   WidgetTester tester,
   FakeAiQuizService service,
@@ -59,7 +59,7 @@ void main() {
       expect(find.text('Question 1/5'), findsOneWidget);
       expect(find.text(ContentSource.ai.notice), findsOneWidget);
 
-      // The AI pages were removed: only home is below play.
+      // Les pages IA sont retirées : seul l'accueil reste sous le jeu.
       app.navigatorKey.currentState!.pop();
       await tester.pumpAndSettle();
       expect(find.text('Accueil'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
       final app = await _openGenerating(tester, service);
       expect(find.text('Quel langage ?'), findsOneWidget);
 
-      // A suggestion answers at once; here the AI asks a second question.
+      // Une suggestion répond aussitôt ; ici, l'IA pose une autre question.
       service.onGenerate =
           () async => throw const AiClarification('Quelle notion ?');
       await _tap(tester, 'Python');
